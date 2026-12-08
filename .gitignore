@@ -8,3 +8,4 @@ demo-out/
 .DS_Store
 npm-debug.log*
 coverage/
+*.tgz
