@@ -571,6 +571,21 @@ The test suite covers character-grid consistency, every dither method, tonal cor
 
 ---
 
+## Publishing
+
+The package is ready for the public registry.
+
+```bash
+npm login                      # authenticate once
+npm test                       # 26 tests must pass, and prepublishOnly enforces this
+npm publish --dry-run          # inspect the tarball (24 files, ~819 kB)
+npm publish --access public    # publish
+```
+
+The published tarball contains only the runtime files, the bundled font, the type declarations, the docs images, and this README. Tests, examples, and the internal release script are excluded through `files` and `.npmignore`.
+
+---
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
