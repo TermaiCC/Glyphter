@@ -1,0 +1,12 @@
+up.js
+.env
+.env.*
+demo.js
+demo-out/
+examples/generated/
+test/
+.git/
+.gitignore
+*.log
+.nyc_output/
+coverage/

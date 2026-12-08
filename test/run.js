@@ -1,0 +1,406 @@
+"use strict";
+
+const assert = require("assert");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const glyphter = require("..");
+const presets = require("../presets");
+const image = require("../lib/image");
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "glyphter-test-"));
+const input = path.join(tmp, "input.png");
+
+function makeTestImage() {
+  const width = 240;
+  const height = 160;
+  const img = image.create(width, height, [8, 10, 16, 255]);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const inCircle = Math.hypot(x - width * 0.35, y - height * 0.5) < height * 0.3;
+      const inSquare = x > width * 0.65 && x < width * 0.9 && y > height * 0.25 && y < height * 0.75;
+      const v = inCircle ? 235 : inSquare ? 140 : 20;
+      img.data[i] = v;
+      img.data[i + 1] = v;
+      img.data[i + 2] = v;
+    }
+  }
+  image.savePNG(input, img);
+  return img;
+}
+
+function tonalCorrelation(a, b) {
+  const n = Math.min(a.length, b.length);
+  let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+  for (let i = 0; i < n; i++) {
+    const x = a[i], y = b[i];
+    sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+  }
+  const cov = sxy / n - (sx / n) * (sy / n);
+  const va = sxx / n - (sx / n) ** 2;
+  const vb = syy / n - (sy / n) ** 2;
+  return cov / Math.sqrt(va * vb);
+}
+
+const tests = [];
+function test(name, fn) {
+  tests.push({ name, fn });
+}
+
+test("charset preset tersedia", () => {
+  for (const name of ["standard", "blocks", "binary", "detailed", "minimal", "math"]) {
+    assert.ok(presets.charsets[name], `charset ${name} hilang`);
+    assert.ok(presets.charsets[name].length >= 2);
+  }
+});
+
+test("palet tervalidasi sebagai hex", () => {
+  for (const [name, palette] of Object.entries(presets.palettes)) {
+    for (const color of palette) {
+      assert.match(color, /^#[0-9a-f]{6}$/i, `palet ${name} tidak valid: ${color}`);
+      image.parseColor(color);
+    }
+  }
+});
+
+test("grid ascii konsisten dengan dimensi", () => {
+  const grid = glyphter.convert(input, { cols: 80, weight: 0.3 });
+  assert.strictEqual(grid.mode, "ascii");
+  assert.strictEqual(grid.cols, 80);
+  assert.ok(grid.rows > 0);
+  assert.strictEqual(grid.indices.length, grid.cols * grid.rows);
+  assert.strictEqual(grid.colors.length, grid.cols * grid.rows * 3);
+  for (const index of grid.indices) {
+    assert.ok(index >= 0 && index < grid.chars.length, "index karakter keluar batas");
+  }
+});
+
+test("teks ascii punya jumlah baris benar", () => {
+  const grid = glyphter.convert(input, { cols: 60 });
+  const lines = glyphter.toText(grid).split("\n");
+  assert.strictEqual(lines.length, grid.rows);
+  assert.ok(lines[0].length > 0);
+});
+
+test("mode braille menghasilkan karakter braille", () => {
+  const result = glyphter.convert(input, { mode: "braille", cols: 40 });
+  const text = glyphter.toText(result);
+  const chars = Array.from(text.replace(/\n/g, ""));
+  assert.ok(chars.length > 0);
+  for (const ch of chars) {
+    const code = ch.codePointAt(0);
+    assert.ok(code >= 0x2800 && code <= 0x28ff, `karakter bukan braille: ${code.toString(16)}`);
+  }
+});
+
+test("mode braille punya bit valid", () => {
+  const result = glyphter.convert(input, { mode: "braille", cols: 40 });
+  assert.strictEqual(result.bits.length, result.cols * result.rows);
+  for (const bits of result.bits) assert.ok(bits >= 0 && bits <= 255);
+});
+
+test("semua metode dither menghasilkan warna terisi", () => {
+  for (const method of presets.ditherMethods) {
+    const result = glyphter.convert(input, { mode: "dither", cols: 60, method, levels: 4 });
+    assert.strictEqual(result.colors.length, result.cols * result.rows * 4, method);
+    for (let i = 0; i < result.colors.length; i += 4) {
+      assert.strictEqual(result.colors[i + 3], 255, `alpha transparan pada ${method}`);
+    }
+    const text = glyphter.toText(result);
+    assert.strictEqual(text.split("\n").length, result.rows, method);
+  }
+});
+
+test("dither mempertahankan struktur gambar", () => {
+  const source = image.load(input);
+  for (const method of ["bayer8", "halftone", "fs", "bluenoise"]) {
+    const result = glyphter.convert(input, { mode: "dither", cols: 120, method, levels: 2 });
+    const rendered = glyphter.toImage(result, { pixel: 2 });
+    const gray = image.grayscale(image.resize(rendered, 24, 24));
+    const reference = image.grayscale(image.resize(source, 24, 24));
+    const corr = tonalCorrelation(gray, reference);
+    assert.ok(corr > 0.75, `korelasi ${method} terlalu rendah: ${corr.toFixed(3)}`);
+  }
+});
+
+test("ascii mempertahankan struktur gambar", () => {
+  const source = image.load(input);
+  const grid = glyphter.convert(input, { cols: 120, weight: 0.3 });
+  const rendered = glyphter.toImage(grid, { cellWidth: 8, cellHeight: 16, colorMode: "mono", fg: "#ffffff", bg: "#000000" });
+  const gray = image.grayscale(image.resize(rendered, 24, 24));
+  const reference = image.grayscale(image.resize(source, 24, 24));
+  const corr = tonalCorrelation(gray, reference);
+  assert.ok(corr > 0.7, `korelasi ascii terlalu rendah: ${corr.toFixed(3)}`);
+});
+
+test("semua format tersimpan dan tidak kosong", () => {
+  const grid = glyphter.convert(input, { cols: 60 });
+  const outputs = [
+    ["out.txt", 100],
+    ["out.ansi", 100],
+    ["out.svg", 1000],
+    ["out.html", 2000],
+    ["out.js", 1000],
+    ["out.json", 100],
+    ["out.png", 1000],
+    ["out.jpg", 1000],
+  ];
+  for (const [name, minimum] of outputs) {
+    const file = path.join(tmp, name);
+    glyphter.save(grid, file);
+    const size = fs.statSync(file).size;
+    assert.ok(size > minimum, `${name} terlalu kecil: ${size}`);
+  }
+});
+
+test("html berisi data grid dan script animasi", () => {
+  const grid = glyphter.convert(input, { cols: 40 });
+  const file = path.join(tmp, "anim.html");
+  glyphter.save(grid, file, { anim: "rain" });
+  const html = fs.readFileSync(file, "utf8");
+  assert.ok(html.includes("requestAnimationFrame"));
+  assert.ok(html.includes('"rain"'));
+  assert.ok(html.trim().endsWith("</html>"));
+});
+
+test("player terminal js valid secara sintaks", () => {
+  const grid = glyphter.convert(input, { cols: 30 });
+  const file = path.join(tmp, "player.js");
+  glyphter.save(grid, file, { anim: "scramble" });
+  const source = fs.readFileSync(file, "utf8");
+  new Function(source.replace(/^#!.*\n/, "").replace(/^"use strict";/, ""));
+});
+
+test("input invalid ditolak dengan pesan jelas", () => {
+  const bad = path.join(tmp, "bad.txt");
+  fs.writeFileSync(bad, "bukan gambar");
+  assert.throws(() => glyphter.convert(bad), /bukan gambar|valid/i);
+  assert.throws(() => glyphter.convert(path.join(tmp, "missing.png")), /ENOENT|no such file/i);
+});
+
+test("opsi ekstrem tetap aman", () => {
+  const tiny = glyphter.convert(input, { cols: 1 });
+  assert.strictEqual(tiny.cols, 1);
+  assert.ok(tiny.rows >= 1);
+
+  const clamped = glyphter.convert(input, { cols: 20, weight: 9 });
+  assert.ok(clamped.options.weight <= 1);
+
+  const inverted = glyphter.convert(input, { cols: 20, invert: true });
+  assert.strictEqual(inverted.options.invert, true);
+});
+
+test("mood mengubah opsi keluaran", () => {
+  const print = glyphter.convert(input, { cols: 20, mood: "print" });
+  assert.strictEqual(print.options.invert, true);
+  const terminal = glyphter.convert(input, { cols: 20, mood: "terminal" });
+  assert.strictEqual(terminal.options.invert, false);
+});
+
+test("efek post-process menjaga dimensi", () => {
+  const grid = glyphter.convert(input, { cols: 40 });
+  const base = glyphter.toImage(grid, { cellWidth: 8, cellHeight: 16 });
+  const withEffects = glyphter.toImage(grid, {
+    cellWidth: 8,
+    cellHeight: 16,
+    effects: {
+      bloom: { enabled: true, intensity: 1, radius: 4, threshold: 0.2 },
+      grain: { enabled: true, intensity: 10, size: 1 },
+      scanlines: { enabled: true, opacity: 0.1, spacing: 3 },
+      vignette: { enabled: true, intensity: 0.4, radius: 0.5 },
+      chromatic: { enabled: true, offset: 1 },
+    },
+  });
+  assert.strictEqual(withEffects.width, base.width);
+  assert.strictEqual(withEffects.height, base.height);
+  assert.strictEqual(withEffects.data.length, base.data.length);
+  assert.notDeepStrictEqual(Array.from(withEffects.data.slice(0, 400)), Array.from(base.data.slice(0, 400)));
+});
+
+test("resize menjaga rasio & jumlah piksel", () => {
+  const src = image.load(input);
+  const out = image.resize(src, 48, 32);
+  assert.strictEqual(out.width, 48);
+  assert.strictEqual(out.height, 32);
+  assert.strictEqual(out.data.length, 48 * 32 * 4);
+});
+
+test("font bawaan berada di dalam project", () => {
+  const bundled = path.join(__dirname, "..", "assets", "fonts", "DejaVuSansMono.ttf");
+  assert.ok(fs.existsSync(bundled), "font bundled hilang");
+  assert.strictEqual(glyphter.glyphs.resolveFont(), require("path").resolve(bundled));
+  assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "fonts", "LICENSE.txt")));
+});
+
+test("modul inti tidak menyentuh path sistem di luar project", () => {
+  const files = ["index.js", "presets.js", "cli.js"];
+  for (const entry of fs.readdirSync(path.join(__dirname, "..", "lib"))) files.push(path.join("lib", entry));
+  for (const file of files) {
+    const source = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    for (const forbidden of ["/usr/share/fonts", "/opt/", "/home/"]) {
+      assert.ok(!source.includes(forbidden), `${file} masih merujuk ${forbidden}`);
+    }
+  }
+});
+
+test("player .js dan .sh berisi data frame yang bisa dipulihkan", () => {
+  const frames = ["ab\ncd", "ef\ngh", "ij\nkl"];
+  const player = require("../lib/player");
+  const built = player.buildPayload(frames, { cols: 2, rows: 2, fps: 10 });
+  assert.strictEqual(built.rigid, true);
+  assert.strictEqual(built.count, 3);
+  const restored = require("zlib").gunzipSync(Buffer.from(built.data, "base64")).toString("utf8");
+  assert.strictEqual(restored, "abcd efgh ijkl".replace(/ /g, ""));
+
+});
+
+test("GIF ditulis tanpa ffmpeg", () => {
+  const frames = [];
+  for (let f = 0; f < 5; f++) {
+    const img = image.create(40, 20, [0, 0, 0, 255]);
+    for (let y = 5; y < 15; y++) for (let x = 2 + f * 6; x < 8 + f * 6; x++) {
+      const o = (y * 40 + x) * 4;
+      img.data[o] = 255;
+      img.data[o + 1] = 180;
+    }
+    frames.push(img);
+  }
+  const file = path.join(tmp, "anim.gif");
+  image.saveGIF(file, frames, { fps: 10 });
+  const data = fs.readFileSync(file);
+  assert.ok(data.length > 100);
+  assert.strictEqual(data.subarray(0, 6).toString("ascii"), "GIF89a");
+});
+
+test("input folder gambar menghasilkan frame berurutan", async () => {
+  const dir = path.join(tmp, "seq");
+  fs.mkdirSync(dir, { recursive: true });
+  for (let f = 0; f < 4; f++) {
+    const img = image.create(120, 60, [5, 5, 8, 255]);
+    for (let y = 20; y < 40; y++) for (let x = 5 + f * 20; x < 20 + f * 20; x++) {
+      const o = (y * 120 + x) * 4;
+      img.data[o] = 250;
+      img.data[o + 1] = 250;
+      img.data[o + 2] = 250;
+    }
+    image.savePNG(path.join(dir, `frame_${String(f).padStart(3, "0")}.png`), img);
+  }
+  const data = await glyphter.video.framesFromImages(glyphter.video.listImageFiles(dir), { cols: 40 });
+  assert.strictEqual(data.frames.length, 4);
+  assert.strictEqual(data.cols, 40);
+  for (const frame of data.frames) {
+    assert.strictEqual(frame.length, data.cols * data.rows);
+    assert.ok(!frame.includes("\n"), "frame harus rata tanpa newline");
+  }
+  assert.ok(data.frames[0] !== data.frames[3], "frame tidak berubah antar waktu");
+});
+
+test("pesan jelas ketika ffmpeg tidak tersedia", async () => {
+  const original = process.env.PATH;
+  process.env.PATH = path.join(tmp, "kosong");
+  try {
+    await assert.rejects(() => glyphter.video.toTextFrames("/tmp/tidak-ada.mp4"), /ffmpeg/i);
+  } finally {
+    process.env.PATH = original;
+  }
+});
+
+test("frame video berwarna membawa data RGB", async () => {
+  const dir = path.join(tmp, "seqcolor");
+  fs.mkdirSync(dir, { recursive: true });
+  for (let f = 0; f < 3; f++) {
+    const img = image.create(80, 40, [0, 0, 0, 255]);
+    for (let y = 10; y < 30; y++) {
+      for (let x = 5 + f * 10; x < 25 + f * 10; x++) {
+        const o = (y * 80 + x) * 4;
+        img.data[o] = 200;
+        img.data[o + 1] = 40 + f * 40;
+        img.data[o + 2] = 90;
+      }
+    }
+    image.savePNG(path.join(dir, `f${f}.png`), img);
+  }
+  const data = await glyphter.video.framesFromImages(glyphter.video.listImageFiles(dir), {
+    cols: 30,
+    colorMode: "original",
+  });
+  assert.strictEqual(data.colorMode, "original");
+  assert.ok(Array.isArray(data.colors) && data.colors.length === 3);
+  for (const frame of data.colors) {
+    assert.strictEqual(frame.length, data.cols * data.rows * 3);
+  }
+  const nonZero = Array.from(data.colors[1]).filter((v) => v > 0).length;
+  assert.ok(nonZero > 0, "warna tidak terisi");
+
+  const player = require("../lib/player");
+  const payload = player.buildPayload(data.frames, {
+    cols: data.cols,
+    rows: data.rows,
+    fps: 8,
+    colors: data.colors,
+  });
+  assert.ok(payload.colors, "payload warna kosong");
+  assert.strictEqual(payload.color, true);
+
+  const file = path.join(tmp, "colored.js");
+  player.writeJsPlayer(file, payload);
+  const source = fs.readFileSync(file, "utf8");
+  assert.ok(source.includes("38;2;"), "player tidak memakai warna truecolor");
+  new Function(source.replace(/^#!.*\n/, ""));
+});
+
+test("player bash mewarnai tiap sel dan berukuran tetap", () => {
+  const player = require("../lib/player");
+  const cols = 4;
+  const rows = 2;
+  const frames = ["abcd", "efgh"];
+  const colors = [new Uint8Array(cols * rows * 3).fill(120), new Uint8Array(cols * rows * 3).fill(30)];
+  const payload = player.buildPayload(frames, { cols, rows, fps: 8, colors });
+  const file = path.join(tmp, "colored.sh");
+  player.writeShPlayer(file, payload);
+  const source = fs.readFileSync(file, "utf8");
+  assert.ok(source.includes("FRAME="), "player bash tanpa ukuran frame");
+  assert.ok(source.includes("#!/usr/bin/env bash"));
+
+  const packed = source.match(/DATA='([^']+)'/)[1];
+  const decoded = require("zlib").gunzipSync(Buffer.from(packed, "base64")).toString("utf8");
+  assert.ok(decoded.includes("38;2;"), "player bash tidak mewarnai sel");
+
+  const expectedFrame = cols * player.ANSI_CELL_BYTES + 1;
+  assert.ok(source.includes(`FRAME=${expectedFrame * rows}`), "ukuran frame bash tidak konsisten");
+  assert.strictEqual(decoded.length, expectedFrame * rows * frames.length);
+});
+
+test("audio ikut tertanam di payload player", () => {
+  const player = require("../lib/player");
+  const audio = { mime: "audio/mpeg", base64: Buffer.from("abcdefgh").toString("base64"), bytes: 8, ext: "mp3" };
+  const payload = player.buildPayload(["ab", "cd"], { cols: 2, rows: 1, fps: 5, audio });
+  assert.deepStrictEqual(payload.audio, audio);
+  const file = path.join(tmp, "audio.js");
+  player.writeJsPlayer(file, payload);
+  const source = fs.readFileSync(file, "utf8");
+  assert.ok(source.includes("ffplay"), "player js tidak menyiapkan pemutaran audio");
+  assert.ok(source.includes("mpv"), "player js tidak memiliki fallback mpv");
+  assert.ok(source.includes("GLYPHTER_AUDIO"), "tidak ada opsi menonaktifkan audio");
+});
+
+async function run() {
+  makeTestImage();
+  let failed = 0;
+  for (const { name, fn } of tests) {
+    try {
+      await fn();
+      console.log(`  ✔ ${name}`);
+    } catch (error) {
+      failed++;
+      console.log(`  ✖ ${name}`);
+      console.log(`    ${error.message}`);
+    }
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(`\n${tests.length - failed}/${tests.length} tes lulus`);
+  if (failed) process.exit(1);
+}
+
+run();

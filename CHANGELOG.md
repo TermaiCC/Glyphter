@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-12-08
+
+First public release.
+
+### Added
+
+- Image conversion to three render modes: `ascii` (glyph shape matching), `dither` (13 methods), and `braille` (2×4 dots per character).
+- ASCII engine that sub-samples each cell and scores candidate glyphs against rasterized font masks, with a tunable brightness/shape weight.
+- Dither methods: `bayer2`, `bayer4`, `bayer8`, `bayer16`, `bluenoise`, `halftone` (round/square/diamond), `crosshatch`, `engraving`, `stipple`, `threshold`, `fs`, `atkinson`, `cmyk`.
+- 13 charsets and 12 palettes, plus custom strings and custom hex palettes.
+- Twenty-four-bit color output in every format, with `original`, `palette`, `mono`, and per-channel `rgb` modes.
+- Post-processing: bloom, film grain, chromatic aberration, scanlines, vignette, phosphor tint, and CRT curve.
+- Six mood presets: `default`, `retro`, `terminal`, `print`, `neon`, `blueprint`.
+- Export to `.txt`, `.ansi`, `.png`, `.jpg`, `.svg`, `.html`, `.json`, `.gif`, `.mp4`, and `.webm`.
+- Self-contained terminal players in `.js` and `.sh`, with every frame embedded as gzip + base64 and no companion data file.
+- GIF encoding in pure JavaScript through `gifenc`, so animations need no ffmpeg.
+- Video pipeline: frame sampling through ffmpeg, image-sequence input that needs no ffmpeg, and image-to-text conversion per frame.
+- Audio pipeline: extraction, embedding into `.js`, `.sh`, and `.html` players, and re-muxing into MP4 with AAC and `+faststart`.
+- Automatic terminal width detection with graceful clipping, preventing the line wrapping that corrupts full-width animations.
+- Dual module support: CommonJS entry, ESM entry, and bundled TypeScript declarations.
+- CLI with an option for every engine feature, including `--print`, `--play`, and `--info`.
+- Bundled DejaVu Sans Mono font, so glyph rendering works without any system font.
+- 26 functional tests covering grid consistency, every dither method, tonal correlation against the source, all export formats, player payload integrity, color and audio embedding, and package self-containment.
+
+### Notes
+
+- `ffmpeg` and `ffprobe` are optional. They are used only to read video files and to write MP4/WebM.
+- The library caps output at 1000 columns to keep memory bounded.

@@ -1,0 +1,578 @@
+# Glyphter
+
+Turn images and videos into ASCII, dither, or braille art — and export the result as text, PNG, SVG, HTML, animated GIF, MP4, or a self-contained terminal player you can run anywhere.
+
+Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI and a library (CJS + ESM + TypeScript types).
+
+```
+                                        ..::--
+                              ..:---=+**#%@@@@%*+=
+                          .:-=+*#%@@@@@@@@@@@@@@@%*-
+                       .:=*#%@@@@@@@@@@@@@@@@@@@@@%=
+```
+
+---
+
+## Table of contents
+
+- [Install](#install)
+- [Quick start](#quick-start)
+- [CLI reference](#cli-reference)
+- [Options](#options)
+- [Modes](#modes)
+- [Color](#color)
+- [Audio](#audio)
+- [Video to terminal player](#video-to-terminal-player)
+- [Library usage](#library-usage)
+- [API reference](#api-reference)
+- [Examples](#examples)
+- [How it works](#how-it-works)
+- [Performance](#performance)
+- [Requirements](#requirements)
+- [Development](#development)
+- [License](#license)
+
+---
+
+## Install
+
+```bash
+npm install glyphter
+```
+
+Or as a global command:
+
+```bash
+npm install -g glyphter
+glyphter photo.jpg -c 120 -o art.txt
+```
+
+To run the latest source from the repository:
+
+```bash
+git clone https://github.com/TermaiCC/Glyphter.git
+cd Glyphter
+npm install
+node cli.js examples/input/sample-01.jpg -c 100 --print
+```
+
+---
+
+## Quick start
+
+```bash
+# image to text
+glyphter photo.jpg -c 120 -o art.txt
+
+# image to a color PNG
+glyphter photo.jpg -c 140 --color original -o art.png
+
+# dithering with a retro palette
+glyphter photo.jpg -m dither --method halftone -p gameboy -c 180 -o dither.png
+
+# braille (4x more detail per character)
+glyphter photo.jpg -m braille -c 110 -o braille.txt
+
+# video to a terminal player
+glyphter clip.mp4 -c 96 --color original --audio -o play.js
+node play.js
+
+# same thing as a bash script
+glyphter clip.mp4 -c 96 --color original -o play.sh
+bash play.sh
+```
+
+---
+
+## CLI reference
+
+```
+glyphter <image|video|folder> [options]
+```
+
+Options accept both short and long form. Output format is decided by the file extension given to `--out`.
+
+| Output | Extension | Notes |
+| --- | --- | --- |
+| Plain text | `.txt` | ASCII art, paste into any chat or file |
+| ANSI | `.ansi` | 24-bit color escapes, for terminals |
+| Image | `.png` `.jpg` | Rendered from glyph masks, no canvas needed |
+| Vector | `.svg` | `/text` runs with `textLength`, scales cleanly |
+| Web page | `.html` | Animation with a `<pre>` grid, optional audio |
+| Terminal player | `.js` | `node play.js` — colors + audio, framed and self-contained |
+| Terminal player | `.sh` | `bash play.sh` — plain bash, no Node required |
+| Animation | `.gif` | Pure JS GIF encoder, no ffmpeg |
+| Video | `.mp4` `.webm` | Requires ffmpeg; `--audio` muxes the source track |
+| Data | `.json` | Grid, charset and text for programmatic use |
+
+### Common commands
+
+```bash
+glyphter --info                       # engine capabilities
+glyphter --help                       # full option list
+glyphter photo.jpg --print            # print ANSI art straight to the terminal
+glyphter photo.jpg -c 120 --stdout    # same as --print
+glyphter clip.mp4 -o play.js --play   # build, then play immediately
+```
+
+---
+
+## Options
+
+### Geometry
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `-c, --cols <n>` | 100 (image), 100 (video) | Characters per row. Clamped to 1–1000 in the library, 20–240 in the bot integration |
+| `--rows <n>` | auto | Force row count. Auto keeps the source aspect ratio using a 1:2 character cell |
+| `--cell-aspect <n>` | 0.5 | Character width/height ratio used for the auto row count |
+
+### ASCII shape matching
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--charset <name or string>` | `standard` | See [charsets](#charsets) |
+| `--weight <0..1>` | 0.3 | 0 = brightness ramp only, 1 = pure glyph shape matching |
+| `--sample <2..4>` | 3 | Sub-samples per cell used for both the image and the glyph |
+| `--mapping <n>` | 1 | Gamma applied to cell brightness before character selection |
+| `--invert` | off | Flip brightness |
+| `--font <file>` | bundled DejaVu Sans Mono | Any TTF/OTF monospace font |
+
+### Dithering
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `-m, --mode <mode>` | `ascii` | `ascii`, `dither`, `braille` |
+| `--method <name>` | `bayer8` | `bayer2`, `bayer4`, `bayer8`, `bayer16`, `bluenoise`, `halftone`, `crosshatch`, `engraving`, `stipple`, `threshold`, `fs`, `atkinson`, `cmyk` |
+| `--levels <n>` | 2 | Quantization levels |
+| `--intensity <0..1>` | 1 | Effect strength |
+| `--dot-size <px>` | 6 | Halftone cell size |
+| `--dot-shape <shape>` | `round` | `round`, `square`, `diamond` |
+| `--angle <deg>` | 45 | Halftone screen angle |
+| `--spacing <px>` | 8 | Line spacing for `crosshatch` and `engraving` |
+| `--serpentine` | on | Alternate scan direction for error diffusion |
+
+### Color
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--color <mode>` | `original` | `original`, `palette`, `mono`, `none`, `rgb` |
+| `-p, --palette <name>` | `gameboy` | See [palettes](#palettes) |
+| `--fg <#hex>` | `#ffffff` | Foreground for mono modes |
+| `--bg <#hex>` | `#000000` | Background |
+
+### Image adjustments
+
+| Option | Description |
+| --- | --- |
+| `--brightness <n>` | -100 to 100 |
+| `--contrast <n>` | -100 to 100 |
+| `--gamma <n>` | Gamma correction |
+| `--saturation <n>` | -100 to 100 |
+| `--hue <deg>` | Hue rotation |
+| `--blur <px>` | Box blur before conversion |
+| `--sharpen <n>` | Unsharp mask amount |
+| `--edges <n>` | Sobel edge enhancement |
+| `--quantize <n>` | Reduce color levels |
+
+### Post-processing
+
+| Option | Extra options | Description |
+| --- | --- | --- |
+| `--bloom` | `--bloom-intensity`, `--bloom-radius`, `--bloom-threshold` | Bright-area glow |
+| `--grain` | `--grain-intensity`, `--grain-size` | Film grain |
+| `--scanlines` | `--scanlines-opacity`, `--scanlines-spacing` | CRT lines |
+| `--vignette` | `--vignette-intensity`, `--vignette-radius` | Corner darkening |
+| `--chromatic` | `--chromatic-offset` | Channel separation |
+| `--phosphor` | `--phosphor-color`, `--phosphor-intensity` | Phosphor tint |
+| `--crt` | `--crt-amount` | Barrel distortion |
+
+### Presets
+
+| Option | Description |
+| --- | --- |
+| `--mood <name>` | `default`, `retro`, `terminal`, `print`, `neon`, `blueprint` |
+
+A mood is a named bundle of options. `print` inverts the image, uses a black foreground on white, and works well on paper. `terminal` uses a phosphor green with a slight gamma lift. `neon` adds bloom and saturation.
+
+### Video and animation
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--frames <n>` | 200 | Frame count to extract |
+| `--sample-fps <n>` | 12 | Frames per second sampled from the source |
+| `--fps <n>` | 12 | Playback speed of the generated player |
+| `--color <mode>` | `original` | Color mode for video too |
+| `--audio` | off | Embed the source audio track |
+| `--no-audio` | — | Force audio off |
+| `--audio-format <f>` | `mp3` | `mp3`, `m4a`, `ogg` |
+| `--audio-bitrate <b>` | `128k` | Audio bitrate |
+| `--anim <name>` | `scramble` | Image animation: `scramble`, `typewriter`, `rain`, `wave` |
+| `--reveal <name>` | `wipe` | Video reveal: `wipe`, `dissolve`, `slide` |
+| `--cell-width <px>` | 8 | Rendered cell width for PNG/SVG/GIF/MP4 |
+| `--cell-height <px>` | cell-width × 2 | Rendered cell height |
+| `--pixel <px>` | 8 | Pixel size for dither image output |
+
+### Runtime
+
+| Option | Description |
+| --- | --- |
+| `--print`, `--stdout` | Print the first frame as ANSI to stdout |
+| `--play` | Play the generated player right after building it |
+| `--title <text>` | Title used inside the HTML player |
+| `--info` | Show charsets, palettes, methods, and the resolved font |
+| `--help` | Full help text |
+
+Environment variables read by the generated players:
+
+| Variable | Effect |
+| --- | --- |
+| `GLYPHTER_FPS` | Override playback speed |
+| `GLYPHTER_COLS` | Override terminal width detection |
+| `GLYPHTER_FIT=off` | Disable automatic width clipping |
+| `GLYPHTER_AUDIO=off` | Do not play embedded audio |
+
+---
+
+## Modes
+
+### `ascii`
+
+Each cell is sub-sampled into an N×N grid, and each candidate glyph is rasterized from the font into a coverage mask sampled the same way. The chosen character minimizes
+
+```
+score = indexDistance × brightnessWeight + meanSquaredError × (1 − brightnessWeight)
+```
+
+`indexDistance` measures how far the candidate sits from the brightness-implied position in the charset. `meanSquaredError` measures how similar the glyph's ink pattern is to the image patch. This is what makes the output look like the picture instead of a brightness ramp.
+
+Measured tonal correlation against the source image: **0.93** at `--weight 0.3` with the `standard` charset, **0.98** with `blocks` or `shades`.
+
+### `dither`
+
+| Method | Character |
+| --- | --- |
+| `bayer2/4/8/16` | Ordered Bayer matrices, classic clean gradients |
+| `bluenoise` | Hash-based noise, no visible structure |
+| `halftone` | Rotated dot screen with `round`, `square`, or `diamond` dots |
+| `crosshatch` | Crossing line screens, engraving-like |
+| `engraving` | Horizontal line modulation |
+| `stipple` | Random stippling, pen-and-ink feel |
+| `threshold` | Hard two-level cut |
+| `fs` | Floyd–Steinberg error diffusion with serpentine scanning |
+| `atkinson` | Atkinson error diffusion, lighter mid-tones |
+| `cmyk` | Four rotated CMYK screens, full color |
+
+Measured tonal correlation: `fs` **0.999**, `bayer8` **0.997**, `atkinson` **0.997**, `bluenoise` **0.990**, `halftone` **0.990**.
+
+### `braille`
+
+Each character encodes a 2×4 dot grid, so a single cell carries eight pixels of information. Thresholding uses an ordered matrix, which keeps gradients smooth. Output detail is roughly four times higher than `ascii` at the same column count, at the cost of needing a braille-capable font in the terminal.
+
+---
+
+## Color
+
+| Mode | Behavior |
+| --- | --- |
+| `original` | Per-cell average color, 24-bit truecolor |
+| `palette` | Per-cell color snapped to the nearest palette entry |
+| `mono` | Single foreground color, smallest output |
+| `rgb` | Dither mode only: three channels dithered independently |
+| `none` | Text only, no escapes |
+
+Outputs honor the color mode everywhere: PNG, JPG, SVG, HTML, GIF, MP4, and both terminal players.
+
+### Charsets
+
+`standard` `blocks` `binary` `detailed` `minimal` `alphabetic` `numeric` `math` `symbols` `shades` `dots` `lines` `custom`
+
+Any string also works: `--charset " .oO@"`.
+
+### Palettes
+
+`mono` `grayscale` `gameboy` `amber` `green` `ice` `sepia` `c64` `pico8` `cga` `thermal` `blueprint`
+
+A custom palette can be passed to the library as an array of hex strings.
+
+### Fonts
+
+The bundled font is `assets/fonts/DejaVuSansMono.ttf` (Bitstream Vera license, see `assets/fonts/LICENSE.txt`). Override it with `--font /path/to/mono.ttf` or the `GLYPHTER_FONT` environment variable. Glyph rasterization is done in-process with `opentype.js` plus a scanline coverage pass, so no system font lookup and no canvas are involved.
+
+---
+
+## Audio
+
+When the source is a video, `--audio` extracts the soundtrack and embeds it inside the generated player.
+
+- `.js` writes the track to a temp file and plays it with `ffplay`, `mpv`, `cvlc`, or `sox`, whichever is present. If none exists, or if the machine has no audio device (`/dev/snd`), it says so on stderr and lists the temp file path instead of failing silently.
+- `.sh` does the same in pure bash.
+- `.html` embeds the track as a base64 blob and reveals a play button, since browsers block autoplay.
+- `.mp4` / `.webm` are re-muxed: the ASCII render is encoded, then the original audio is attached as AAC 160k with `+faststart`.
+
+Silence during playback is controlled with `GLYPHTER_AUDIO=off`.
+
+---
+
+## Video to terminal player
+
+```bash
+glyphter clip.mp4 -c 96 --color original --audio -o play.js
+node play.js          # loop
+node play.js once     # play once and exit
+```
+
+The player is a single file. Every frame is stored inside it as gzip + base64, padded to a fixed `cols × rows` layout so it can be sliced without parsing. There is no companion data file.
+
+While playing, the player detects your terminal width with `COLUMNS`, `stdout.columns`, or `tput cols` and clips the art one column short of the edge, which prevents the line wrapping that otherwise shreds the display. It prints a one-line notice when clipping happens. Set `GLYPHTER_FIT=off` to keep the original width.
+
+The `.sh` variant is plain bash and relies only on `base64`, `gzip`, `dd`, and the shell. It works on a machine with no Node installed.
+
+You can also feed a **folder of PNG/JPEG frames** instead of a video. That path needs no ffmpeg at all:
+
+```bash
+glyphter ./frames -c 90 -o play.sh
+```
+
+---
+
+## Library usage
+
+### CommonJS
+
+```js
+const glyphter = require("glyphter");
+
+const grid = glyphter.convert("photo.jpg", {
+  cols: 120,
+  charset: "blocks",
+  weight: 0.35,
+  colorMode: "original",
+});
+
+console.log(glyphter.toText(grid));
+glyphter.save(grid, "art.png", { cellWidth: 8 });
+```
+
+### ESM
+
+```js
+import { convert, toText, save, presets } from "glyphter";
+
+const grid = convert("photo.jpg", { cols: 100, charset: presets.charsets.standard });
+const art = toText(grid);
+save(grid, "art.svg", { cellWidth: 10 });
+```
+
+### TypeScript
+
+Types ship with the package and resolve automatically:
+
+```ts
+import { convert, toText, ConvertOptions, GridResult } from "glyphter";
+
+const options: ConvertOptions = { cols: 120, mode: "ascii", weight: 0.3 };
+const grid: GridResult = convert("photo.jpg", options) as GridResult;
+console.log(toText(grid));
+```
+
+### Video from code
+
+```js
+const glyphter = require("glyphter");
+
+(async () => {
+  const data = await glyphter.convertVideo("clip.mp4", {
+    cols: 96,
+    frames: 120,
+    sampleFps: 10,
+    colorMode: "original",
+    audio: true,
+  });
+
+  glyphter.saveVideo(data, "play.js", { fps: 10, colors: data.colors, audio: data.audio });
+  await glyphter.video.toVideoFile("clip.mp4", "ascii.gif", { cols: 96, frames: 60 });
+})();
+```
+
+---
+
+## API reference
+
+### `convert(input, options)`
+
+`input` is a file path or a `Buffer`. Returns a grid object whose shape depends on `options.mode`.
+
+- ASCII: `cols`, `rows`, `chars`, `indices`, `brightness`, `colors`, `options`
+- Dither: `cols`, `rows`, `method`, `levels`, `indices`, `colors`, `palette`, `ramp`
+- Braille: `cols`, `rows`, `bits`, `colors`, plus `dotCols` / `dotRows`
+
+`indices` holds the character index per cell, `colors` holds RGB triples (three bytes per cell), and `bits` holds the braille dot mask.
+
+### `toText(result)` / `toAnsi(result)`
+
+`toText` returns plain characters. `toAnsi` returns the same grid wrapped in 24-bit color escapes.
+
+### `toImage(result, options)` / `toSVG(result, options)`
+
+`toImage` returns `{ width, height, data }` where `data` is RGBA. Pass it to `image.savePNG` or `image.saveJPEG`. `toSVG` returns a string.
+
+### `save(result, file, options)`
+
+Picks a writer based on the extension: `.txt` `.ansi` `.png` `.jpg` `.svg` `.html` `.js` `.sh` `.json` `.gif` `.mp4` `.webm`. Returns the written path.
+
+### `convertVideo(input, options)` and `saveVideo(data, file, options)`
+
+`convertVideo` reads a video, a folder of images, or an array of image paths and returns `{ cols, rows, fps, frames, colors, audio }`. Each entry in `frames` is a flat string of `cols × rows` characters; each entry in `colors` is a `Uint8Array` of `cols × rows × 3` bytes. `saveVideo` writes a `.js`, `.sh`, or `.html` player from that data.
+
+### `video`
+
+`probe(file)` returns `{ width, height, fps, duration, frames, codec, hasAudio, audioCodec }`. `listImageFiles(dir)` and `framesFromImages(files, options)` handle image sequences. `attachAudio`, `extractAudio`, and `muxAudio` cover the audio pipeline. `toVideoFile(input, output, options)` writes a GIF or an MP4/WebM.
+
+### `image`
+
+Low-level helpers: `load`, `create`, `resize`, `grayscale`, `applyAdjustments`, `boxBlur`, `sharpen`, `edgeEnhance`, `quantize`, `savePNG`, `saveJPEG`, `encodeGIF`, `saveGIF`, `parseColor`, `toHex`.
+
+### `info()`
+
+Returns the resolved font path along with every available mode, mood, charset, palette, and dither method.
+
+### `presets`
+
+Exposes `charsets`, `palettes`, `ditherMethods`, and the Bayer `matrices` if you want to build on them.
+
+---
+
+## Examples
+
+Two clips in `examples/input/` are used as fixtures. One is a wide-screen clip, the other is a vertical clip.
+
+![sample-01 preview](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/sample-01-preview.png)
+
+*Left: source frame. Right: 150-column ASCII render, `neon` mood.*
+
+![sample-02 preview](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/sample-02-preview.png)
+
+*Left: source frame. Right: halftone dither locked to the Gameboy palette.*
+
+### Input
+
+| File | Specification |
+| --- | --- |
+| `examples/input/sample-01.mp4` | 768×576, 30 fps, 34.6 s, AAC audio |
+| `examples/input/sample-02.mp4` | 576×1024, 30 fps, 47.8 s, AAC audio |
+| `examples/input/sample-01.jpg` | First-frame still of sample 01 |
+| `examples/input/sample-02.jpg` | First-frame still of sample 02 |
+
+### Output
+
+Regenerate everything with:
+
+```bash
+node examples/build.js
+```
+
+| File | Size | What it shows |
+| --- | --- | --- |
+| `sample-01-still.txt` | 8.3 KB | 150-column ASCII still, `neon` mood |
+| `sample-01-still.png` | 389 KB | Same grid rendered to pixels |
+| `sample-01-still.svg` | 824 KB | Vector version, color runs as `<text>` |
+| `sample-01-player.js` | 1.04 MB | Node player, truecolor + embedded audio |
+| `sample-01-player.sh` | 1.25 MB | Bash player, same frames, no Node needed |
+| `sample-01-player.html` | 1.04 MB | Browser player with a play button |
+| `sample-01.gif` | 459 KB | 40-frame GIF, pure JS encoder |
+| `sample-01-with-audio.mp4` | 333 KB | MP4 render with the source audio muxed in |
+| `sample-02-still.txt` | 37.6 KB | 120-column dither still (halftone, gameboy) |
+| `sample-02-still.png` | 8.9 KB | Palette-locked dither render |
+| `sample-02-player.js` | — | Gameboy-palette player |
+| `sample-02-with-audio.mp4` | — | Vertical clip, MP4 with audio |
+
+### Reproducing one of them
+
+```bash
+# still image
+glyphter examples/input/sample-01.jpg -c 150 --mood neon -o still.png
+
+# terminal player with color and audio
+glyphter examples/input/sample-01.mp4 -c 84 --frames 48 --sample-fps 8 \
+  --color original --audio -o player.js
+
+# palette-locked dither
+glyphter examples/input/sample-02.jpg -m dither --method halftone \
+  -p gameboy --levels 4 -c 120 -o dither.png
+
+# GIF (no ffmpeg required)
+glyphter examples/input/sample-01.mp4 -c 84 --frames 40 --sample-fps 8 -o clip.gif
+
+# MP4 with the original soundtrack
+glyphter examples/input/sample-01.mp4 -c 84 --frames 48 --sample-fps 8 --audio -o clip.mp4
+```
+
+### Terminal player output
+
+```
+............................:-==+*#*+=:................................
+.......................:=*#%@@@@@@@@@@%#*=:....................:--=++*#
+..................:=#%@@@@@@@@@@@@@@@@@@@@@%*=:..........:-+#%@@@@@@@@@
+..............:=%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#=:..:=#@@@@@@@@@@@@@@@
+...........-#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%@@@@@@@@@@@@@@@@@@
+```
+
+---
+
+## How it works
+
+1. **Decode.** PNG through `pngjs`, JPEG through `jpeg-js`, both straight to RGBA. Alpha is preserved but not used for luminance.
+2. **Downscale.** An area-average resize brings the image to the sampling resolution. Working at cell resolution rather than full resolution is what keeps the whole pipeline in the millisecond range.
+3. **Adjust.** Brightness, contrast, gamma, saturation, and hue run in a single pass. Blur, unsharp mask, Sobel edges, and quantization are optional follow-ups.
+4. **Analyze.** ASCII mode sub-samples each cell and scores it against rasterized glyph masks. Dither mode thresholds against the chosen matrix or diffuses error to neighbours. Braille mode thresholds a 2×4 dot grid per cell.
+5. **Render.** Glyph masks are composited onto an RGBA buffer, or emitted as styled text for SVG and HTML.
+6. **Encode.** PNG and JPEG through `pngjs` and `jpeg-js`. GIF through `gifenc` with a shared palette. MP4 and WebM through ffmpeg when it is available.
+
+The glyph masks are cached per font, character, and cell size, so repeated conversions of the same size reuse the rasterization.
+
+---
+
+## Performance
+
+Measured on a single core of a shared Linux server, 120-column output:
+
+| Task | Time |
+| --- | --- |
+| ASCII analysis, 100 columns | ~150 ms |
+| ASCII analysis, 240 columns | ~320 ms |
+| Glyph blit to 2400×1180 PNG | ~46 ms |
+| Dither, 200 columns | ~175 ms |
+| Braille, 120 columns | ~330 ms |
+| GIF encode, 40 frames at 420×320 | ~700 ms |
+
+Peak memory for a 240-column conversion sits around 110 MB. Columns are capped at 1000 in the library to keep that bound.
+
+---
+
+## Requirements
+
+- Node.js 16 or newer.
+- Dependencies: `opentype.js`, `pngjs`, `jpeg-js`, `gifenc`. All pure JavaScript.
+- The font is bundled, so no system font installation is needed.
+- `ffmpeg` and `ffprobe` are optional. They are needed only to read video files and to write MP4/WebM. Without them, images, image folders, GIF, PNG, SVG, HTML, text, and both terminal players still work, and the error messages say exactly what is missing.
+
+---
+
+## Development
+
+```bash
+npm test                      # 26 functional tests + ESM entry check
+node examples/build.js        # regenerate all example outputs
+node cli.js --info            # inspect the engine
+```
+
+The test suite covers character-grid consistency, every dither method, tonal correlation of rendered output against the source image, all export formats, terminal player syntax and payload integrity, color and audio embedding, font bundling, and a guard that the core modules never reference paths outside the package.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+The bundled DejaVu Sans Mono font is distributed under the Bitstream Vera license; see [assets/fonts/LICENSE.txt](assets/fonts/LICENSE.txt).

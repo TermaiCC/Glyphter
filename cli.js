@@ -1,0 +1,386 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const glyphter = require("./index");
+const presets = require("./presets");
+
+const HELP = `glyphter · image to ASCII / dither / braille
+
+Pemakaian:
+  node cli.js <gambar|video|folder> [opsi]
+  node cli.js <gambar> --out hasil.txt
+  node cli.js <gambar> --mode dither --method bayer8 --palette gameboy --out hasil.png
+  node cli.js <gambar> --format html --anim rain --out hasil.html
+  node cli.js <gambar> --format js --anim scramble --out hasil.js && node hasil.js
+  node cli.js --info
+
+Opsi umum:
+  -o, --out <file>        File keluaran (ekstensi menentukan format)
+  -m, --mode <mode>       ascii | dither | braille            (default ascii)
+  -c, --cols <n>          Jumlah kolom karakter                (default 100)
+      --rows <n>          Jumlah baris (default otomatis)
+      --charset <nama>    ${Object.keys(presets.charsets).join(" | ")}
+      --weight <0..1>     Bobot shape matching ASCII (0 = brightness saja)
+      --sample <2..4>     Subsample per sel (default 3)
+      --invert            Balik kecerahan
+      --mapping <n>       Gamma brightness (default 1)
+      --font <file>       Font TTF/OTF monospace
+      --color <mode>      original | mono | palette
+      --fg <#hex>         Warna depan
+      --bg <#hex>         Warna latar
+      --palette <nama>    ${Object.keys(presets.palettes).join(" | ")}
+      --mood <nama>       ${glyphter.MOODS.join(" | ")}
+      --brightness <n>    -100..100
+      --contrast <n>      -100..100
+      --gamma <n>         Gamma gambar
+      --saturation <n>    -100..100
+      --hue <deg>         Rotasi hue
+      --blur <px>         Blur
+      --sharpen <n>       Unsharp mask
+      --edges <n>         Penajaman tepi
+      --quantize <n>      Reduksi level warna
+      --cell-width <px>   Lebar sel render (default 8)
+      --cell-height <px>  Tinggi sel render
+      --cell-aspect <n>   Rasio lebar/tinggi karakter (default 0.5)
+      --serpentine        Arah bolak-balik pada error diffusion (default aktif)
+      --no-serpentine     Matikan arah bolak-balik
+      --pixel <px>        Ukuran piksel mode dither (default 8)
+      --anim <nama>       scramble | typewriter | rain | wave (default scramble)
+      --reveal <nama>     wipe | dissolve | slide (untuk gif/mp4)
+      --fps <n>           FPS animasi
+      --frames <n>        Jumlah frame video
+      --title <teks>      Judul file html
+      --bloom             Efek bloom (--bloom-intensity/radius/threshold)
+      --grain             Film grain (--grain-intensity/size)
+      --scanlines         Garis CRT (--scanlines-opacity/spacing)
+      --vignette          Vignette (--vignette-intensity/radius)
+      --chromatic         Aberasi kromatik (--chromatic-offset)
+      --phosphor          Tint fosfor (--phosphor-color/intensity)
+      --crt               Lengkung CRT (--crt-amount)
+      --audio             Sertakan audio video ke player/GIF/MP4
+      --audio-format <f>  mp3 | m4a | ogg (default mp3)
+      --play              Langsung putar di terminal setelah dibuat
+      --print             Cetak langsung teks/ANSI frame pertama ke terminal
+      --stdout            Cetak teks ke terminal
+      --info              Tampilkan informasi engine
+
+Folder gambar → animasi:
+  node cli.js ./frames --frames 120 -c 90 -o play.sh
+
+Video → player terminal:
+  node cli.js video.mp4 --frames 200 -c 90 -o play.sh
+  node cli.js video.mp4 --frames 200 -c 90 -o play.js
+  node cli.js video.mp4 --frames 120 -c 100 --color original -o play.js
+  node cli.js video.mp4 --frames 150 -c 100 -o video.gif
+
+Contoh:
+  node cli.js foto.jpg -c 120 --stdout
+  node cli.js foto.jpg -c 80 --charset blocks --color palette --palette gameboy -o art.txt
+  node cli.js foto.jpg -m dither -c 160 --method halftone --dot-size 6 -o dither.png
+  node cli.js foto.jpg -m braille -c 100 -o braille.txt
+  node cli.js foto.jpg -o art.svg --cell-width 10
+  node cli.js foto.jpg -o art.gif --reveal dissolve`;
+
+function parseArgs(argv) {
+  const args = { _: [] };
+  const flags = {
+    invert: "invert",
+    "--stdout": "stdout",
+    "--bloom": "bloom",
+    "--grain": "grain",
+    "--scanlines": "scanlines",
+    "--vignette": "vignette",
+    "--chromatic": "chromatic",
+    "--phosphor": "phosphor",
+    "--crt": "crt",
+    "--serpentine": "serpentine",
+    "--no-serpentine": "noSerpentine",
+    "--audio": "audio",
+    "--no-audio": "noAudio",
+    "--play": "play",
+    "--print": "print",
+    "--info": "info",
+    "--help": "help",
+    info: "info",
+    help: "help",
+  };
+
+  const valueKeys = {
+    "-o": "out",
+    "--out": "out",
+    "-m": "mode",
+    "--mode": "mode",
+    "-c": "cols",
+    "--cols": "cols",
+    "--rows": "rows",
+    "--charset": "charset",
+    "--weight": "weight",
+    "--sample": "sample",
+    "--mapping": "mapping",
+    "--font": "font",
+    "--color": "colorMode",
+    "--fg": "fg",
+    "--bg": "bg",
+    "--palette": "palette",
+    "--mood": "mood",
+    "--brightness": "brightness",
+    "--contrast": "contrast",
+    "--gamma": "gamma",
+    "--saturation": "saturation",
+    "--hue": "hue",
+    "--blur": "blur",
+    "--sharpen": "sharpen",
+    "--edges": "edges",
+    "--quantize": "quantize",
+    "--cell-width": "cellWidth",
+    "--cell-height": "cellHeight",
+    "--cell-aspect": "cellAspect",
+    "--pixel": "pixel",
+    "--anim": "anim",
+    "--reveal": "reveal",
+    "--fps": "fps",
+    "--frames": "frames",
+    "--title": "title",
+    "--method": "method",
+    "--levels": "levels",
+    "--intensity": "intensity",
+    "--angle": "angle",
+    "--dot-size": "dotSize",
+    "--dot-shape": "dotShape",
+    "--spacing": "spacing",
+    "--format": "format",
+    "--opacity": "opacity",
+    "--font-size": "fontSize",
+    "--glow": "glow",
+    "--bloom-intensity": "bloomIntensity",
+    "--bloom-radius": "bloomRadius",
+    "--bloom-threshold": "bloomThreshold",
+    "--grain-intensity": "grainIntensity",
+    "--grain-size": "grainSize",
+    "--scanlines-opacity": "scanlinesOpacity",
+    "--scanlines-spacing": "scanlinesSpacing",
+    "--vignette-intensity": "vignetteIntensity",
+    "--vignette-radius": "vignetteRadius",
+    "--chromatic-offset": "chromaticOffset",
+    "--phosphor-color": "phosphorColor",
+    "--phosphor-intensity": "phosphorIntensity",
+    "--crt-amount": "crtAmount",
+    "--quality": "quality",
+    "--frames": "frames",
+    "--sample-fps": "sampleFps",
+    "--start": "start",
+    "--audio-format": "audioFormat",
+    "--audio-bitrate": "audioBitrate",
+  };
+
+  const numeric = new Set([
+    "cols", "rows", "weight", "sample", "mapping", "brightness", "contrast", "gamma",
+    "saturation", "hue", "blur", "sharpen", "edges", "quantize", "cellWidth", "cellHeight",
+    "pixel", "fps", "frames", "levels", "intensity", "angle", "dotSize", "spacing",
+    "opacity", "fontSize", "glow", "bloomIntensity", "bloomRadius", "bloomThreshold",
+    "grainIntensity", "grainSize", "scanlinesOpacity", "scanlinesSpacing",
+    "vignetteIntensity", "vignetteRadius", "chromaticOffset", "phosphorIntensity",
+    "crtAmount", "quality", "cellAspect",
+  ]);
+
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (flags[token]) {
+      args[flags[token]] = true;
+      continue;
+    }
+    if (valueKeys[token]) {
+      const key = valueKeys[token];
+      let value = argv[i + 1];
+      if (value === undefined || value.startsWith("--")) {
+        throw new Error(`Opsi ${token} butuh nilai.`);
+      }
+      i++;
+      args[key] = numeric.has(key) ? Number(value) : value;
+      continue;
+    }
+    if (token.startsWith("-")) throw new Error(`Opsi tidak dikenal: ${token}`);
+    args._.push(token);
+  }
+
+  return args;
+}
+
+function buildEffects(args) {
+  const effects = {};
+  if (args.bloom) {
+    effects.bloom = {
+      enabled: true,
+      threshold: args.bloomThreshold === undefined ? 0.3 : args.bloomThreshold,
+      intensity: args.bloomIntensity === undefined ? 1.5 : args.bloomIntensity,
+      radius: args.bloomRadius === undefined ? 12 : args.bloomRadius,
+    };
+  }
+  if (args.grain) {
+    effects.grain = {
+      enabled: true,
+      intensity: args.grainIntensity === undefined ? 20 : args.grainIntensity,
+      size: args.grainSize === undefined ? 1 : args.grainSize,
+    };
+  }
+  if (args.scanlines) {
+    effects.scanlines = {
+      enabled: true,
+      opacity: args.scanlinesOpacity === undefined ? 0.1 : args.scanlinesOpacity,
+      spacing: args.scanlinesSpacing === undefined ? 4 : args.scanlinesSpacing,
+    };
+  }
+  if (args.vignette) {
+    effects.vignette = {
+      enabled: true,
+      intensity: args.vignetteIntensity === undefined ? 0.5 : args.vignetteIntensity,
+      radius: args.vignetteRadius === undefined ? 0.5 : args.vignetteRadius,
+    };
+  }
+  if (args.chromatic) {
+    effects.chromatic = { enabled: true, offset: args.chromaticOffset === undefined ? 2 : args.chromaticOffset };
+  }
+  if (args.phosphor) {
+    effects.phosphor = {
+      enabled: true,
+      color: args.phosphorColor || "#00ff66",
+      intensity: args.phosphorIntensity === undefined ? 0.6 : args.phosphorIntensity,
+    };
+  }
+  if (args.crt) {
+    effects.crtCurve = { enabled: true, amount: args.crtAmount === undefined ? 0.1 : args.crtAmount };
+  }
+  return effects;
+}
+
+async function main() {
+  let args;
+  try {
+    args = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(`✖ ${error.message}\n`);
+    console.log(HELP);
+    process.exit(1);
+  }
+
+  if (args.help || (!args._.length && !args.info)) {
+    console.log(HELP);
+    return;
+  }
+
+  if (args.info) {
+    const info = glyphter.info();
+    console.log("glyphter engine");
+    console.log(`font     : ${info.font}`);
+    console.log(`mode     : ${info.modes.join(", ")}`);
+    console.log(`charset  : ${info.charsets.join(", ")}`);
+    console.log(`palette  : ${info.palettes.join(", ")}`);
+    console.log(`dither   : ${info.ditherMethods.join(", ")}`);
+    console.log(`mood     : ${info.moods.join(", ")}`);
+    return;
+  }
+
+  const input = args._[0];
+  if (!fs.existsSync(input)) {
+    console.error(`✖ File tidak ditemukan: ${input}`);
+    process.exit(1);
+  }
+
+  const opts = Object.assign({}, args);
+  delete opts._;
+  if (opts.noAudio) {
+    delete opts.noAudio;
+    delete opts.audio;
+  }
+  if (opts.noSerpentine) {
+    delete opts.noSerpentine;
+    opts.serpentine = false;
+  } else {
+    delete opts.serpentine;
+  }
+  const effects = buildEffects(args);
+  if (Object.keys(effects).length) opts.effects = effects;
+  if (args.format && !args.out) {
+    opts.out = path.join(path.dirname(input), `${path.basename(input, path.extname(input))}.${args.format}`);
+  }
+  if (!opts.out) opts.out = path.join(path.dirname(input), `${path.basename(input, path.extname(input))}.txt`);
+  if (args.format && !path.extname(opts.out)) opts.out = `${opts.out}.${args.format}`;
+
+  const started = Date.now();
+  const isVideo = /^https?:\/\//i.test(input) || glyphter.video.isVideoFile(input) || glyphter.video.isDirectory(input);
+  const playerExts = [".sh", ".bash"];
+  const wantsPlayer = playerExts.includes(path.extname(opts.out).toLowerCase()) || (isVideo && [".js", ".html"].includes(path.extname(opts.out).toLowerCase()));
+  const wantsVideoFile = isVideo && !wantsPlayer && [".gif", ".mp4"].includes(path.extname(opts.out).toLowerCase());
+
+  if (wantsPlayer || wantsVideoFile) {
+    try {
+      if (!fs.existsSync(input)) {
+        console.error(`✖ File tidak ditemukan: ${input}`);
+        process.exit(1);
+      }
+      const data = await glyphter.convertVideo(input, opts);
+      let out;
+      if (wantsVideoFile) {
+        const isMp4 = /\.(mp4|webm)$/i.test(opts.out);
+        const silent = isMp4 && opts.audio ? opts.out.replace(/(\.(mp4|webm))$/i, "-silent$1") : opts.out;
+        out = await glyphter.video.toVideoFile(input, silent, opts);
+        if (silent !== opts.out) {
+          const track = opts.out.replace(/(\.(mp4|webm))$/i, `-audio.${opts.audioFormat || "m4a"}`);
+          const audio = await glyphter.video.attachAudio(input, { audioFormat: opts.audioFormat || "m4a" });
+          if (audio) {
+            fs.writeFileSync(track, Buffer.from(audio.base64, "base64"));
+            await glyphter.video.muxAudio(silent, track, opts.out);
+            fs.unlinkSync(silent);
+            fs.unlinkSync(track);
+            out = opts.out;
+          } else {
+            fs.renameSync(silent, opts.out);
+            out = opts.out;
+            console.error("ℹ Video sumber tidak memiliki audio.");
+          }
+        }
+      } else {
+        out = glyphter.saveVideo(data, opts.out, opts);
+      }
+      const size = fs.statSync(out).size;
+      const human = size > 1024 * 1024 ? `${(size / 1024 / 1024).toFixed(1)} MB` : `${(size / 1024).toFixed(1)} KB`;
+      if (args.play) {
+        const { spawnSync } = require("child_process");
+        const runner = out.endsWith(".sh") ? "bash" : out.endsWith(".js") ? process.execPath : null;
+        if (runner) spawnSync(runner, [out, "once"], { stdio: "inherit" });
+      }
+      console.error(`✔ video ${data.cols}×${data.rows} · ${data.frames.length} frame @${data.fps}fps${data.audio ? " + audio" : ""} → ${out} (${human}) dalam ${Date.now() - started} ms`);
+      return;
+    } catch (error) {
+      console.error(`✖ ${error.message}`);
+      process.exit(1);
+    }
+  }
+
+  try {
+    const result = glyphter.convert(input, opts);
+    const elapsed = Date.now() - started;
+
+    if (args.stdout || args.print) {
+      process.stdout.write(glyphter.toAnsi(result, opts) + "\n");
+    }
+
+    const out = glyphter.save(result, opts.out, opts);
+    const stat = fs.statSync(out);
+    const size = stat.size > 1024 * 1024 ? `${(stat.size / 1024 / 1024).toFixed(1)} MB` : `${(stat.size / 1024).toFixed(1)} KB`;
+    console.error(
+      `✔ ${result.mode} ${result.cols}×${result.rows} → ${out} (${size}) dalam ${elapsed} ms`,
+    );
+  } catch (error) {
+    console.error(`✖ ${error.message}`);
+    process.exit(1);
+  }
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = { main, parseArgs, buildEffects };
