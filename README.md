@@ -21,10 +21,10 @@ Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI
 <p align="center"><em>200 columns · <code>detailed</code> charset · shape weight 0.45 · 24-bit color</em></p>
 
 <p align="center">
-  <video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/16-preview.mp4" controls muted width="420"></video>
+  <img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/16-preview.gif" alt="Glyphter output preview" width="380">
 </p>
 
-<p align="center"><em>Real output: an ASCII video render with its original soundtrack, played back from the generated player.</em></p>
+<p align="center"><em>Real output, animated. <a href="docs/previews/16-preview.mp4">Full video with audio (MP4, 33s)</a></em></p>
 
 ---
 
@@ -534,7 +534,9 @@ Two clips in `examples/input/` are used as fixtures. One is a wide-screen clip, 
 
 ### Video with audio (MP4)
 
-These are the video exports. Each one is an ASCII render of the source clip with the **original soundtrack re-muxed in as AAC**, exactly what `--audio` produces. Click to play.
+These are the video exports. Each one is an ASCII render of the source clip with the **original soundtrack re-muxed in as AAC**. Audio is carried automatically whenever the source clip has it.
+
+GitHub sanitises `<video>` tags, so the animations below are shown as GIFs. The MP4 versions — with the original audio track — are linked underneath each one.
 
 <table>
 <tr>
@@ -542,18 +544,22 @@ These are the video exports. Each one is an ASCII render of the source clip with
 
 **sample-01 · truecolor + audio**
 
-<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/examples/output/sample-01-with-audio.mp4" controls muted width="380"></video>
+<img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/11-video-sample-01.gif" width="380">
 
-`glyphter clip.mp4 -c 84 --frames 48 --sample-fps 8 --audio -o clip.mp4`
+[▶ MP4 with audio](examples/output/sample-01-with-audio.mp4)
+
+`glyphter clip.mp4 -c 84 --frames 48 --sample-fps 8 -o clip.mp4`
 
 </td>
 <td width="50%" align="center">
 
 **sample-02 · gameboy palette + audio**
 
-<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/examples/output/sample-02-with-audio.mp4" controls muted width="380"></video>
+<img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/12-video-sample-02.gif" width="380">
 
-`glyphter clip.mp4 -c 88 -p gameboy --audio -o clip.mp4`
+[▶ MP4 with audio](examples/output/sample-02-with-audio.mp4)
+
+`glyphter clip.mp4 -c 88 -p gameboy -o clip.mp4`
 
 </td>
 </tr>
@@ -561,7 +567,7 @@ These are the video exports. Each one is an ASCII render of the source clip with
 
 ### Recorded terminal playback
 
-Captured frame by frame from the generated players, with the source audio track muxed in.
+Captured frame by frame from the generated players, with the source audio track muxed in. The GIF loops on GitHub; the MP4 links carry the audio.
 
 <table>
 <tr>
@@ -569,20 +575,22 @@ Captured frame by frame from the generated players, with the source audio track 
 
 **sample-01 player running**
 
-<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/13-terminal-recording-sample-01.mp4" controls muted width="380"></video>
+<img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/13-terminal-recording-sample-01.gif" width="380">
+
+[▶ MP4](docs/previews/13-terminal-recording-sample-01.mp4)
 
 </td>
 <td width="50%" align="center">
 
 **sample-02 player running**
 
-<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/14-terminal-recording-sample-02.mp4" controls muted width="380"></video>
+[▶ MP4](docs/previews/14-terminal-recording-sample-02.mp4)
 
 </td>
 </tr>
 </table>
 
-If the players do not autoplay above, download them directly:
+Direct downloads:
 [sample-01](examples/output/sample-01-with-audio.mp4) ·
 [sample-02](examples/output/sample-02-with-audio.mp4) ·
 [terminal recording 01](docs/previews/13-terminal-recording-sample-01.mp4) ·
