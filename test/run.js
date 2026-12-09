@@ -460,6 +460,24 @@ test("input rusak ditolak", () => {
   assert.throws(() => glyphter.convert(""), /kosong|tidak ditemukan/i);
 });
 
+test("toText bersih tanpa escape, toAnsi memakai escape", () => {
+  const grid = glyphter.convert(path.join(tmp, "input.png"), { cols: 40, colorMode: "original" });
+  const plain = glyphter.toText(grid);
+  const ansi = glyphter.toAnsi(grid);
+
+  assert.ok(!plain.includes("\x1b["), "toText tidak boleh memuat escape");
+  assert.ok(!/\[38;2;/.test(plain), "toText memuat kode warna");
+  assert.ok(ansi.includes("\x1b[38;2;"), "toAnsi harus memakai truecolor");
+  assert.strictEqual(plain.split("\n").length, grid.rows);
+});
+
+test("mode mono memakai escape minimal", () => {
+  const grid = glyphter.convert(path.join(tmp, "input.png"), { cols: 30, colorMode: "mono" });
+  const ansi = glyphter.toAnsi(grid, { colorMode: "mono" });
+  assert.ok(!/\[38;2;/.test(ansi), "mono tidak boleh mengirim warna per sel");
+  assert.ok(!ansi.includes("\x1b["), "mono seharusnya tanpa escape sama sekali");
+});
+
 async function run() {
   makeTestImage();
   let failed = 0;

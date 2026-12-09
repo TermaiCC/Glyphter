@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.8] — 2026-12-09
+
+### Fixed
+
+- `--print` and `--stdout` emitted ANSI escapes when the color mode was `original`, which turned terminal output into unreadable escape sequences when copied or piped. They now print plain text.
+- `mono` color mode no longer emits any escape codes in `toAnsi` for any render mode (ascii, dither, braille). It now returns exactly the same characters as `toText`.
+
+### Added
+
+- `--ansi` to opt in to colored terminal output, alongside `--plain` and `--no-ansi` for symmetry.
+
 ## [1.0.7] — 2026-12-09
 
 ### Added

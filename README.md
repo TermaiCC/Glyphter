@@ -134,6 +134,26 @@ Options accept both short and long form. Output format is decided by the file ex
 | Video | `.mp4` `.webm` | Requires ffmpeg; `--audio` muxes the source track |
 | Data | `.json` | Grid, charset and text for programmatic use |
 
+### Plain text vs ANSI
+
+Anything written to a `.txt` file, or printed with `--print` / `--stdout`, is **pure characters with no escape codes**. Color is opt-in:
+
+```bash
+glyphter photo.jpg -c 120 --print                 # plain text, safe to pipe or copy
+glyphter photo.jpg -c 120 --print --ansi          # 24-bit ANSI, for a truecolor terminal
+glyphter photo.jpg -c 120 --color mono --print    # plain text, single-color glyphs
+glyphter photo.jpg -c 120 -o art.txt              # file output is plain text too
+glyphter photo.jpg -c 120 -o art.ansi             # file output with ANSI escapes
+```
+
+The same rule applies in the library: `toText()` never emits escapes, `toAnsi()` always does. In `mono` color mode both produce identical output, because there is nothing to color.
+
+```js
+glyphter.toText(grid);                                  // no escapes, ever
+glyphter.toAnsi(grid, { colorMode: "original" });        // 24-bit color
+glyphter.toAnsi(grid, { colorMode: "mono" });            // identical to toText
+```
+
 ### Common commands
 
 ```bash
@@ -247,7 +267,8 @@ A mood is a named bundle of options. `print` inverts the image, uses a black for
 
 | Option | Description |
 | --- | --- |
-| `--print`, `--stdout` | Print the first frame as ANSI to stdout |
+| `--print`, `--stdout` | Print the result to stdout as **plain text** |
+| `--ansi` | Print with 24-bit ANSI color instead of plain text |
 | `--play` | Play the generated player right after building it |
 | `--title <text>` | Title used inside the HTML player |
 | `--info` | Show charsets, palettes, methods, and the resolved font |

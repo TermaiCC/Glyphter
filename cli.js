@@ -72,8 +72,9 @@ Opsi umum:
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
       --play              Langsung putar di terminal setelah dibuat
-      --print             Cetak langsung teks/ANSI frame pertama ke terminal
-      --stdout            Cetak teks ke terminal
+      --print             Cetak hasil langsung ke terminal (teks polos)
+      --stdout            Sama dengan --print
+      --ansi              Cetak dengan warna ANSI (butuh terminal truecolor)
       --info              Tampilkan informasi engine
 
 Folder gambar → animasi:
@@ -114,6 +115,9 @@ function parseArgs(argv) {
     "--no-audio": "noAudio",
     "--play": "play",
     "--print": "print",
+    "--ansi": "ansi",
+    "--no-ansi": "noAnsi",
+    "--plain": "plain",
     "--info": "info",
     "--help": "help",
     info: "info",
@@ -382,8 +386,10 @@ async function main() {
     const result = glyphter.convert(input, opts);
     const elapsed = Date.now() - started;
 
-    if (args.stdout || args.print) {
-      process.stdout.write(glyphter.toAnsi(result, opts) + "\n");
+    if (args.stdout || args.print || args.ansi) {
+      const plain = args.ansi !== true;
+      const output = plain ? glyphter.toText(result, opts) : glyphter.toAnsi(result, opts);
+      process.stdout.write(output + "\n");
     }
 
     const out = glyphter.save(result, opts.out, opts);
