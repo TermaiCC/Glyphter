@@ -154,6 +154,41 @@ glyphter.toAnsi(grid, { colorMode: "original" });        // 24-bit color
 glyphter.toAnsi(grid, { colorMode: "mono" });            // identical to toText
 ```
 
+### WhatsApp / MT Manager output
+
+Proportional fonts are the reason ASCII art falls apart in chat apps. WhatsApp and MT Manager do not render `standard`, `shades`, or `braille` on a fixed grid, so lines drift and the picture disappears.
+
+Two things fix it, both applied by `--wa`:
+
+1. **Triple backticks** — WhatsApp renders fenced blocks in a monospace font.
+2. **A uniform-width charset** — `chat` uses `" ░▒▓█"`, whose glyphs share the same advance width in proportional fonts.
+
+```bash
+glyphter photo.jpg --wa -o art.wa          # 44 columns, wrapped in ```
+glyphter photo.jpg --wa -c 56 -o art.wa
+glyphter photo.jpg --chat --print          # print the fenced block
+glyphter photo.jpg --wa -o art.txt         # .txt works too when --wa is set
+```
+
+In the library:
+
+```js
+const grid = glyphter.convert("photo.jpg", { cols: 44, charset: "chat", colorMode: "mono" });
+const message = glyphter.toChat(grid);    // fenced + padded, ready to paste
+glyphter.save(grid, "art.wa");            // or write it to a file
+```
+
+`toChat` pads every line to the same column count so wrapping never shifts the picture, and falls back to plain text if you pass `{ fence: false }`.
+
+| Charset | Glyphs | Note |
+| --- | --- | --- |
+| `chat` | `" ░▒▓█"` | Safest for proportional fonts |
+| `chat-dots` | `" .:+#"` | Plain ASCII, also uniform |
+| `chat-shade` | `" ░▒▓█"` | Same coverage, different density |
+| `chat-lines` | `" -=#"` | Lightest |
+
+Avoid `standard`, `detailed`, and `braille` for chat output: `standard` has 7 distinct glyph widths in a proportional font, and braille glyphs are missing from many phone fonts.
+
 ### Common commands
 
 ```bash

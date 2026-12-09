@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.10] — 2026-12-09
+
+### Added
+
+- `--wa` / `--chat` for chat-app output: uniform-width charset, fixed column count, and the result wrapped in triple backticks so WhatsApp and MT Manager render it monospace.
+- `--wa -o art.wa` (or `.chat`, `.whatsapp`) writes the fenced block to a file.
+- `toChat(result, opts)` in the library, plus `chat` charsets (`chat`, `chat-dots`, `chat-shade`, `chat-lines`) whose glyphs share one advance width in proportional fonts.
+- `--no-audio` documented alongside the new automatic audio behaviour.
+
+### Fixed
+
+- Terminal player audio: device detection no longer blocks Termux or Android, the audio track is trimmed to the animation length so it is not cut off, it loops when the animation loops, and Android players (`termux-media-player`, system intent) are supported.
+
 ## [1.0.9] — 2026-12-09
 
 ### Changed

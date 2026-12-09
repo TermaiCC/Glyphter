@@ -17,14 +17,14 @@ const charsets = {
   custom: " .:+*#@",
 };
 
-const uniform = {
+const chatSets = {
   chat: " ░▒▓█",
-  "chat-blocks": " ▁▂▃▄▅▆▇█",
-  "chat-quad": " ▖▌▛█",
+  "chat-dots": " .:+#",
   "chat-shade": " ░▒▓█",
+  "chat-lines": " -=#",
 };
 
-Object.assign(charsets, uniform);
+Object.assign(charsets, chatSets);
 
 const palettes = {
   mono: ["#000000", "#ffffff"],

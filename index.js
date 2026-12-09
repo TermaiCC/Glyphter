@@ -12,6 +12,7 @@ const render = require("./lib/render");
 const exporter = require("./lib/export");
 const video = require("./lib/video");
 const player = require("./lib/player");
+const chat = require("./lib/chat");
 
 const MODES = ["ascii", "dither", "braille"];
 const MOODS = ["default", "retro", "terminal", "print", "neon", "blueprint"];
@@ -219,12 +220,22 @@ function clipOf(result, opts) {
   return exporter.asciiClip(result, opts);
 }
 
+function toChat(result, opts = {}) {
+  const text = toText(result, opts);
+  const columns = opts.columns || result.cols;
+  return chat.wrap(text, { columns, pad: opts.pad, fence: opts.fence });
+}
+
 function save(result, file, opts = {}) {
   const ext = path.extname(file).toLowerCase();
   const mono = opts.colorMode === "mono" || opts.colorMode === "none" || result.mode === "braille" && opts.colorMode !== "original";
 
   if (ext === ".txt" || ext === ".text" || ext === ".asc") {
+    if (opts.chat) return exporter.writeText(file, toChat(result, opts));
     return exporter.writeText(file, toText(result, opts));
+  }
+  if (ext === ".wa" || ext === ".whatsapp" || ext === ".chat") {
+    return exporter.writeText(file, toChat(result, opts));
   }
   if (ext === ".ans" || ext === ".ansi" || ext === ".term") {
     return exporter.writeAnsi(file, toAnsi(result, opts));
@@ -397,6 +408,7 @@ Object.assign(glyphter, {
   video,
   toText,
   toAnsi,
+  toChat,
   toImage,
   toSVG,
   save,
