@@ -176,7 +176,7 @@ test("input invalid ditolak dengan pesan jelas", () => {
   const bad = path.join(tmp, "bad.txt");
   fs.writeFileSync(bad, "bukan gambar");
   assert.throws(() => glyphter.convert(bad), /bukan gambar|valid/i);
-  assert.throws(() => glyphter.convert(path.join(tmp, "missing.png")), /ENOENT|no such file/i);
+  assert.throws(() => glyphter.convert(path.join(tmp, "missing.png")), /tidak ditemukan|ENOENT/i);
 });
 
 test("opsi ekstrem tetap aman", () => {
@@ -412,6 +412,52 @@ test("video beraudio: audio ikut otomatis, bisa dimatikan", async () => {
   const file = path.join(tmp, "noaudio.js");
   player.writeJsPlayer(file, payload);
   assert.ok(!fs.readFileSync(file, "utf8").includes("\"audio\":{"));
+});
+
+test("semua jenis input gambar diterima", async () => {
+  const file = path.join(tmp, "input.png");
+  const bytes = fs.readFileSync(file);
+
+  const variants = {
+    path: file,
+    buffer: bytes,
+    uint8: new Uint8Array(bytes),
+    arraybuffer: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    base64: bytes.toString("base64"),
+    dataurl: `data:image/png;base64,${bytes.toString("base64")}`,
+  };
+
+  for (const [name, value] of Object.entries(variants)) {
+    const grid = glyphter.convert(value, { cols: 24 });
+    assert.strictEqual(grid.mode, "ascii", `${name} gagal`);
+    assert.strictEqual(grid.cols, 24, `${name} kolom salah`);
+  }
+
+  const streamGrid = await glyphter.convertAsync(fs.createReadStream(file), { cols: 24 });
+  assert.strictEqual(streamGrid.mode, "ascii");
+});
+
+test("glyphter dapat dipanggil langsung", () => {
+  const file = path.join(tmp, "input.png");
+  const viaCall = glyphter(file, { cols: 20 });
+  const viaName = glyphter.convert(file, { cols: 20 });
+  assert.strictEqual(viaCall.cols, viaName.cols);
+  assert.strictEqual(viaCall.rows, viaName.rows);
+  assert.strictEqual(typeof glyphter.async, "function");
+  assert.ok(glyphter.info().modes.length === 3);
+});
+
+test("URL dan stream ditolak dengan pesan jelas pada jalur sinkron", () => {
+  assert.throws(() => glyphter.convert("https://example.com/a.png"), /convertAsync|async/i);
+
+  const fakeStream = new (require("stream").Readable)({ read() {} });
+  assert.throws(() => glyphter.convert(fakeStream), /convertAsync|async/i);
+});
+
+test("input rusak ditolak", () => {
+  assert.throws(() => glyphter.convert(Buffer.from("nope")), /bukan gambar|valid/i);
+  assert.throws(() => glyphter.convert(path.join(tmp, "tidak-ada.png")), /tidak ditemukan|ENOENT/i);
+  assert.throws(() => glyphter.convert(""), /kosong|tidak ditemukan/i);
 });
 
 async function run() {

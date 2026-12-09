@@ -46,7 +46,7 @@ export type PaletteName =
   | "blueprint";
 
 export type RGB = [number, number, number];
-export type Input = string | Buffer;
+export type Input = string | Buffer | Uint8Array | ArrayBuffer;
 
 export interface EffectOptions {
   enabled?: boolean;
@@ -268,6 +268,34 @@ export interface EngineInfo {
 }
 
 export declare function convert(input: Input, options?: ConvertOptions): ConvertResult;
+export declare function convertAsync(input: Input, options?: ConvertOptions): Promise<ConvertResult>;
+export declare function toBuffer(input: Input, opts?: { allowRemote?: boolean; timeout?: number; maxBytes?: number }): Promise<Buffer>;
+
+export interface GlyphterApi {
+  (input: Input, options?: ConvertOptions): ConvertResult;
+  (): EngineInfo;
+  convert: typeof convert;
+  convertAsync: typeof convertAsync;
+  async: typeof convertAsync;
+  convertVideo: typeof convertVideo;
+  saveVideo: typeof saveVideo;
+  video: typeof video;
+  toText: typeof toText;
+  toAnsi: typeof toAnsi;
+  toImage: typeof toImage;
+  toSVG: typeof toSVG;
+  save: typeof save;
+  animationFrames: typeof animationFrames;
+  info: typeof info;
+  presets: typeof presets;
+  parseColor: typeof parseColor;
+  toHex: typeof toHex;
+  image: typeof image;
+  MODES: typeof MODES;
+  MOODS: typeof MOODS;
+}
+
+export declare const glyphter: GlyphterApi;
 export declare function convertVideo(input: string | string[], options?: VideoOptions): Promise<VideoData>;
 export declare function saveVideo(data: VideoData, file: string, options?: SaveOptions): string;
 export declare function toText(result: ConvertResult, options?: SaveOptions): string;
@@ -327,24 +355,5 @@ export declare const video: {
   VIDEO_EXTENSIONS: string[];
 };
 
-declare const glyphter: {
-  convert: typeof convert;
-  convertVideo: typeof convertVideo;
-  saveVideo: typeof saveVideo;
-  video: typeof video;
-  toText: typeof toText;
-  toAnsi: typeof toAnsi;
-  toImage: typeof toImage;
-  toSVG: typeof toSVG;
-  save: typeof save;
-  animationFrames: typeof animationFrames;
-  info: typeof info;
-  presets: typeof presets;
-  parseColor: typeof parseColor;
-  toHex: typeof toHex;
-  image: typeof image;
-  MODES: typeof MODES;
-  MOODS: typeof MOODS;
-};
-
-export default glyphter;
+declare const _default: GlyphterApi;
+export default _default;

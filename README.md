@@ -100,28 +100,15 @@ glyphter clip.mp4 -c 96 --color original -o play.sh
 bash play.sh
 ```
 
-Or import it and drive everything from code — CommonJS, ESM, and TypeScript all resolve to the same implementation:
+Or use it from code — see [Library usage](#library-usage) for the full guide covering input types, buffers, URLs, streams, and every output format:
 
 ```js
-// CommonJS
-const glyphter = require("glyphter");
+const glyphter = require("glyphter");            // CJS
+// import glyphter from "glyphter";              // ESM
 
-// ESM
-import glyphter from "glyphter";
-import { convert, toText, save } from "glyphter";
-
-const grid = convert("photo.jpg", { cols: 120, charset: "blocks", weight: 0.4 });
-console.log(toText(grid));
-save(grid, "art.png", { cellWidth: 8 });
-```
-
-```ts
-// TypeScript ships its own declarations
-import { convert, toText, ConvertOptions, GridResult } from "glyphter";
-
-const options: ConvertOptions = { cols: 120, mode: "ascii", weight: 0.3 };
-const grid = convert("photo.jpg", options) as GridResult;
-console.log(toText(grid));
+const grid = glyphter("photo.jpg", { cols: 120, charset: "blocks" });
+console.log(glyphter.toText(grid));
+glyphter.save(grid, "art.png", { cellWidth: 8 });
 ```
 
 ---
@@ -399,42 +386,219 @@ glyphter ./frames -c 90 -o play.sh
 
 ## Library usage
 
-### CommonJS
+The API is identical in every runtime. The only difference is how you bring it into scope.
+
+### Importing
+
+<table>
+<tr><th>CommonJS</th><th>ESM</th><th>TypeScript</th></tr>
+<tr><td>
 
 ```js
 const glyphter = require("glyphter");
-
-const grid = glyphter.convert("photo.jpg", {
-  cols: 120,
-  charset: "blocks",
-  weight: 0.35,
-  colorMode: "original",
-});
-
-console.log(glyphter.toText(grid));
-glyphter.save(grid, "art.png", { cellWidth: 8 });
 ```
 
-### ESM
+</td><td>
+
+```js
+import glyphter from "glyphter";
+```
+
+</td><td>
+
+```ts
+import glyphter from "glyphter";
+```
+
+</td></tr>
+</table>
+
+Named imports work the same way in ESM and TypeScript:
 
 ```js
 import { convert, toText, save, presets } from "glyphter";
-
-const grid = convert("photo.jpg", { cols: 100, charset: presets.charsets.standard });
-const art = toText(grid);
-save(grid, "art.svg", { cellWidth: 10 });
 ```
 
-### TypeScript
+Everything below this point is runtime-agnostic: copy any snippet and it works in CJS, ESM, and TypeScript without changes.
 
-Types ship with the package and resolve automatically:
+### Two calling styles
 
-```ts
-import { convert, toText, ConvertOptions, GridResult } from "glyphter";
+`glyphter` is callable, so `glyphter(input, options)` and `glyphter.convert(input, options)` are the same call. Use whichever reads better; the returned object is identical.
 
-const options: ConvertOptions = { cols: 120, mode: "ascii", weight: 0.3 };
-const grid: GridResult = convert("photo.jpg", options) as GridResult;
-console.log(toText(grid));
+```js
+const a = glyphter("photo.jpg", { cols: 100 });
+const b = glyphter.convert("photo.jpg", { cols: 100 });
+```
+
+Calling with no arguments returns engine information instead of a conversion:
+
+```js
+glyphter();          // { modes, moods, charsets, palettes, ditherMethods, font }
+```
+
+### Input types
+
+`convert` accepts any of these. Detection is automatic, so you do not pass a flag.
+
+| Input | Example |
+| --- | --- |
+| Local path | `glyphter("./photo.jpg")` |
+| `Buffer` | `glyphter(fs.readFileSync("photo.jpg"))` |
+| `Uint8Array` | `glyphter(new Uint8Array(bytes))` |
+| `ArrayBuffer` | `glyphter(arrayBuffer)` |
+| Base64 string | `glyphter(base64String)` |
+| Data URL | `glyphter("data:image/jpeg;base64,...")` |
+| Stream / async iterable | `await glyphter.convertAsync(fs.createReadStream("photo.jpg"))` |
+| HTTP(S) URL | `await glyphter.convertAsync("https://example.com/photo.jpg")` |
+
+Remote URLs and streams are asynchronous, so they go through `convertAsync`. The synchronous `convert` refuses them with a message that says exactly what to use instead:
+
+```js
+// async inputs
+const grid = await glyphter.convertAsync("https://example.com/photo.jpg", { cols: 120 });
+const grid2 = await glyphter.convertAsync(fs.createReadStream("photo.jpg"), { cols: 120 });
+const grid3 = await glyphter.async(remoteUrl, { cols: 120 });   // same function
+
+// synchronous inputs
+const grid4 = glyphter.convert(Buffer.from(bytes), { cols: 120 });
+```
+
+Remote fetching is guarded: 30 second timeout, 32 MB size limit, redirects followed, and a clear error if the server returns a non-2xx status. Pass `{ allowRemote: false, timeout, maxBytes }` to control it.
+
+```js
+try {
+  const grid = await glyphter.convertAsync(url);
+} catch (error) {
+  console.error(error.message);   // "Gagal mengunduh ...: URL mengembalikan HTTP 404."
+}
+```
+
+WebP and GIF are not decoded by the built-in decoders. Convert them first, or feed PNG/JPEG.
+
+### Converting an image
+
+```js
+const grid = glyphter.convert("photo.jpg", {
+  cols: 120,          // characters per row
+  charset: "blocks",  // or "detailed", "standard", any custom string
+  weight: 0.35,       // 0 = brightness ramp, 1 = pure glyph shape matching
+  colorMode: "original",
+});
+
+console.log(glyphter.toText(grid));          // plain text
+console.log(glyphter.toAnsi(grid));          // truecolor ANSI
+glyphter.save(grid, "art.png", { cellWidth: 8 });
+glyphter.save(grid, "art.svg", { cellWidth: 10 });
+glyphter.save(grid, "art.txt");
+```
+
+### Rendering to a buffer instead of a file
+
+`toImage` returns raw RGBA. Encode it yourself if you want to stream the result somewhere:
+
+```js
+const raw = glyphter.toImage(grid, { cellWidth: 8, cellHeight: 16 });
+const png = glyphter.image.toPNGBuffer(raw);
+const jpg = glyphter.image.toJPEGBuffer(raw, 90);
+
+res.setHeader("content-type", "image/png");
+res.end(png);
+```
+
+### Dithering and braille
+
+```js
+const mono = glyphter.convert("photo.jpg", {
+  mode: "dither",
+  method: "halftone",     // bayer2/4/8/16, bluenoise, crosshatch, engraving,
+                          // stipple, threshold, fs, atkinson, cmyk
+  levels: 4,
+  colorMode: "palette",
+  palette: "gameboy",
+});
+
+glyphter.save(mono, "dither.png", { pixel: 6 });
+
+const dots = glyphter.convert("photo.jpg", { mode: "braille", cols: 110 });
+glyphter.save(dots, "braille.txt");
+```
+
+### Post-processing
+
+```js
+const styled = glyphter.convert("photo.jpg", {
+  cols: 140,
+  mood: "neon",
+  effects: {
+    bloom: { enabled: true, threshold: 0.25, intensity: 1.2, radius: 8 },
+    scanlines: { enabled: true, opacity: 0.12, spacing: 3 },
+    vignette: { enabled: true, intensity: 0.5, radius: 0.4 },
+    grain: { enabled: true, intensity: 20, size: 1 },
+    chromatic: { enabled: true, offset: 2 },
+    phosphor: { enabled: true, color: "#00ff66", intensity: 0.5 },
+    crtCurve: { enabled: true, amount: 0.1 },
+  },
+});
+
+glyphter.save(styled, "styled.png", { cellWidth: 8 });
+```
+
+### Animation and terminal players
+
+```js
+// animated GIF, no ffmpeg needed
+glyphter.save(grid, "anim.gif", { reveal: "dissolve", frames: 30, fps: 14 });
+
+// self-contained terminal player
+glyphter.save(grid, "play.js", { anim: "scramble" });      // node play.js
+glyphter.save(grid, "play.sh", { anim: "rain" });          // bash play.sh
+glyphter.save(grid, "play.html", { anim: "wave" });        // open in a browser
+```
+
+### Video from code
+
+Audio is automatic. If the clip has a soundtrack it is embedded, no flag required.
+
+```js
+const data = await glyphter.convertVideo("clip.mp4", {
+  cols: 96,
+  frames: 120,
+  sampleFps: 10,
+  colorMode: "original",
+});
+
+glyphter.saveVideo(data, "play.js", {
+  fps: 10,
+  colors: data.colors,
+  audio: data.audio,
+});
+
+await glyphter.video.toVideoFile("clip.mp4", "clip.gif", { cols: 96, frames: 40 });
+await glyphter.video.toVideoFile("clip.mp4", "clip.mp4", { cols: 96, frames: 40 });
+```
+
+A folder of PNG/JPEG frames works as a video source without ffmpeg:
+
+```js
+const data = await glyphter.convertVideo("./frames", { cols: 90 });
+```
+
+### Errors
+
+All errors are plain `Error` objects with a message that names the cause.
+
+```js
+try {
+  glyphter.convert("missing.png");
+} catch (error) {
+  // "Berkas tidak ditemukan: missing.png"
+}
+
+try {
+  glyphter.convert(Buffer.from("not an image"));
+} catch (error) {
+  // "Isi berkas bukan gambar PNG/JPEG yang valid (12 byte)."
+}
 ```
 
 ### Video from code

@@ -103,7 +103,22 @@ function paletteColorsOf(opts) {
   return palette.map((color) => image.parseColor(color));
 }
 
+function needsAsyncInput(input) {
+  if (typeof input === "string") return /^https?:\/\//i.test(input.trim());
+  return !!(input && typeof input === "object" && (typeof input.pipe === "function" || typeof input[Symbol.asyncIterator] === "function"));
+}
+
+async function resolveInput(input, opts = {}) {
+  if (!needsAsyncInput(input)) return input;
+  return image.toBuffer(input, opts);
+}
+
 function convert(input, options = {}) {
+  if (needsAsyncInput(input)) {
+    throw new Error(
+      "Input URL/stream bersifat async. Gunakan `await glyphter.convertAsync(input, opts)` atau unduh dulu menjadi Buffer.",
+    );
+  }
   const opts = applyMood(normalizeOptions(options));
   const source = image.load(input);
   const prepared = prepare(source, opts);
@@ -295,6 +310,12 @@ function animationFrames(result, opts = {}) {
   return frames;
 }
 
+async function convertAsync(input, options = {}) {
+  const opts = applyMood(normalizeOptions(options));
+  const buffer = await resolveInput(input, opts);
+  return convert(buffer, options);
+}
+
 async function convertVideo(input, options = {}) {
   const opts = normalizeOptions(Object.assign({ cols: 100, frames: 200, sampleFps: 12 }, options));
   if (opts.cols === undefined) opts.cols = 100;
@@ -354,8 +375,16 @@ function info() {
   };
 }
 
-module.exports = {
+function glyphter(input, options) {
+  if (arguments.length === 0) return glyphter.info();
+  return convert(input, options);
+}
+
+glyphter.async = convertAsync;
+
+Object.assign(glyphter, {
   convert,
+  convertAsync,
   convertVideo,
   saveVideo,
   video,
@@ -379,4 +408,6 @@ module.exports = {
   exporter,
   MODES,
   MOODS,
-};
+});
+
+module.exports = glyphter;

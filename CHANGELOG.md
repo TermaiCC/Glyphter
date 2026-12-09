@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.7] — 2026-12-09
+
+### Added
+
+- `glyphter(input, options)` is now callable, identical to `glyphter.convert(input, options)`. Calling with no arguments returns engine information.
+- `convertAsync(input, options)` and its alias `glyphter.async()` for URL, stream, and async-iterable inputs.
+- Input support expanded to local paths, `Buffer`, `Uint8Array`, `ArrayBuffer`, base64 strings, data URLs, readable streams, and HTTP(S) URLs.
+- Remote fetching is guarded by a 30 second timeout, a 32 MB size limit, redirect following, and explicit errors for non-2xx responses. Configurable through `allowRemote`, `timeout`, and `maxBytes`.
+- `image.loadAsync`, `image.toBuffer`, and `image.toBufferSync` are now exported.
+
+### Changed
+
+- Library documentation rewritten as a single runtime-agnostic guide. Import syntax is shown once per module system; every usage example below it works unchanged in CommonJS, ESM, and TypeScript.
+
 ## [1.0.6] — 2026-12-09
 
 ### Changed
