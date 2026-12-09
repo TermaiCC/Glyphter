@@ -536,7 +536,7 @@ Two clips in `examples/input/` are used as fixtures. One is a wide-screen clip, 
 
 These are the video exports. Each one is an ASCII render of the source clip with the **original soundtrack re-muxed in as AAC**. Audio is carried automatically whenever the source clip has it.
 
-GitHub sanitises `<video>` tags, so the animations below are shown as GIFs. The MP4 versions — with the original audio track — are linked underneath each one.
+GitHub does not render embedded video players in READMEs, so the animations below are looping GIFs. The MP4 files, with the original audio track, are linked underneath each one.
 
 <table>
 <tr>
