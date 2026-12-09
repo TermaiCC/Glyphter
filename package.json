@@ -56,12 +56,15 @@
     "esm/",
     "types/",
     "lib/",
-    "docs/",
     "assets/fonts/DejaVuSansMono.ttf",
     "assets/fonts/LICENSE.txt",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "docs/previews/15-detail-200cols.png",
+    "docs/previews/02-ascii-vs-braille.png",
+    "docs/previews/03-dither-methods.png",
+    "docs/sample-01-preview.png"
   ],
   "engines": {
     "node": ">=16.0.0"

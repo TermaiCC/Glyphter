@@ -607,8 +607,14 @@ The package is ready for the public registry.
 ```bash
 npm login                      # authenticate once
 npm test                       # 26 tests must pass, and prepublishOnly enforces this
-npm publish --dry-run          # inspect the tarball (24 files, ~819 kB)
+npm pack --dry-run             # inspect the tarball (26 files, ~1.6 MB)
 npm publish --access public    # publish
+```
+
+If `npm publish` returns `E403 ... Two-factor authentication or granular access token with bypass 2FA enabled is required`, the registry is refusing the token rather than the package. Create a **granular access token** with *bypass 2FA* enabled (Account → Access Tokens → Generate New Token → Granular → check *bypass two-factor authentication*), then publish with it:
+
+```bash
+npm publish --access public --//registry.npmjs.org/:_authToken=<token>
 ```
 
 The published tarball contains only the runtime files, the bundled font, the type declarations, the docs images, and this README. Tests, examples, and the internal release script are excluded through `files` and `.npmignore`.
