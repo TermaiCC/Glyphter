@@ -11,3 +11,4 @@ test/
 .nyc_output/
 coverage/
 .npmrc
+.secrets

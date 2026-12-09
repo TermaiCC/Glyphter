@@ -1,6 +1,6 @@
 {
   "name": "glyphter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turn images and videos into ASCII, dither, or braille art \u2014 as text, PNG, SVG, GIF, MP4, or a self-contained terminal player.",
   "keywords": [
     "ascii",
@@ -19,14 +19,14 @@
     "opentype"
   ],
   "license": "MIT",
-  "author": "Rifza",
-  "homepage": "https://github.com/Rifza123/glyphter#readme",
+  "author": "TermaiCC",
+  "homepage": "https://github.com/TermaiCC/Glyphter#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Rifza123/glyphter.git"
+    "url": "git+https://github.com/TermaiCC/Glyphter.git"
   },
   "bugs": {
-    "url": "https://github.com/Rifza123/glyphter/issues"
+    "url": "https://github.com/TermaiCC/Glyphter/issues"
   },
   "type": "commonjs",
   "main": "./index.js",
