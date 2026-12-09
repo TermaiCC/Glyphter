@@ -299,10 +299,16 @@ async function convertVideo(input, options = {}) {
   const opts = normalizeOptions(Object.assign({ cols: 100, frames: 200, sampleFps: 12 }, options));
   if (opts.cols === undefined) opts.cols = 100;
   const data = await video.toTextFrames(input, Object.assign({}, opts, { cols: opts.cols }));
-  if (opts.audio) {
+
+  const wantsAudio = opts.audio !== false && opts.noAudio !== true && typeof input === "string";
+  if (wantsAudio) {
     const audioFormat = opts.audioFormat || "mp3";
-    data.audio = await video.attachAudio(input, Object.assign({}, opts, { audioFormat }));
-    if (data.audio) data.audio.ext = audioFormat;
+    try {
+      data.audio = await video.attachAudio(input, Object.assign({}, opts, { audioFormat }));
+      if (data.audio) data.audio.ext = audioFormat;
+    } catch (error) {
+      data.audio = null;
+    }
   }
   data.mode = "video";
   return data;

@@ -68,7 +68,8 @@ Opsi umum:
       --chromatic         Aberasi kromatik (--chromatic-offset)
       --phosphor          Tint fosfor (--phosphor-color/intensity)
       --crt               Lengkung CRT (--crt-amount)
-      --audio             Sertakan audio video ke player/GIF/MP4
+      --audio             Paksa sertakan audio video
+      --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
       --play              Langsung putar di terminal setelah dibuat
       --print             Cetak langsung teks/ANSI frame pertama ke terminal
@@ -310,6 +311,7 @@ async function main() {
   if (opts.noAudio) {
     delete opts.noAudio;
     delete opts.audio;
+    opts.audio = false;
   }
   if (opts.noSerpentine) {
     delete opts.noSerpentine;
@@ -341,7 +343,7 @@ async function main() {
       let out;
       if (wantsVideoFile) {
         const isMp4 = /\.(mp4|webm)$/i.test(opts.out);
-        const silent = isMp4 && opts.audio ? opts.out.replace(/(\.(mp4|webm))$/i, "-silent$1") : opts.out;
+        const silent = isMp4 && opts.audio !== false ? opts.out.replace(/(\.(mp4|webm))$/i, "-silent$1") : opts.out;
         out = await glyphter.video.toVideoFile(input, silent, opts);
         if (silent !== opts.out) {
           const track = opts.out.replace(/(\.(mp4|webm))$/i, `-audio.${opts.audioFormat || "m4a"}`);
@@ -355,7 +357,7 @@ async function main() {
           } else {
             fs.renameSync(silent, opts.out);
             out = opts.out;
-            console.error("ℹ Video sumber tidak memiliki audio.");
+            console.error(`ℹ Video sumber tidak punya audio, ${path.basename(opts.out)} ditulis tanpa suara.`);
           }
         }
       } else {

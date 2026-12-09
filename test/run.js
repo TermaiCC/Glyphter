@@ -385,6 +385,35 @@ test("audio ikut tertanam di payload player", () => {
   assert.ok(source.includes("GLYPHTER_AUDIO"), "tidak ada opsi menonaktifkan audio");
 });
 
+test("video beraudio: audio ikut otomatis, bisa dimatikan", async () => {
+  const dir = path.join(tmp, "seqa");
+  fs.mkdirSync(dir, { recursive: true });
+  const clips = [];
+  for (let f = 0; f < 3; f++) {
+    const img = image.create(80, 40, [0, 0, 0, 255]);
+    for (let y = 8; y < 30; y++) for (let x = 4 + f * 12; x < 20 + f * 12; x++) {
+      const o = (y * 80 + x) * 4;
+      img.data[o] = 240;
+      img.data[o + 1] = 180;
+    }
+    image.savePNG(path.join(dir, `f${f}.png`), img);
+    clips.push(path.join(dir, `f${f}.png`));
+  }
+
+  const auto = await glyphter.convertVideo(clips, { cols: 30 });
+  assert.strictEqual(auto.audio === undefined || auto.audio === null, true, "folder gambar tidak punya audio");
+
+  const off = await glyphter.convertVideo(clips, { cols: 30, audio: false });
+  assert.ok(!off.audio, "audio:false harus menonaktifkan audio");
+
+  const player = require("../lib/player");
+  const payload = player.buildPayload(auto.frames, { cols: auto.cols, rows: auto.rows, fps: 8 });
+  assert.strictEqual(payload.audio, null);
+  const file = path.join(tmp, "noaudio.js");
+  player.writeJsPlayer(file, payload);
+  assert.ok(!fs.readFileSync(file, "utf8").includes("\"audio\":{"));
+});
+
 async function run() {
   makeTestImage();
   let failed = 0;

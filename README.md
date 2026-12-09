@@ -229,7 +229,8 @@ A mood is a named bundle of options. `print` inverts the image, uses a black for
 | `--sample-fps <n>` | 12 | Frames per second sampled from the source |
 | `--fps <n>` | 12 | Playback speed of the generated player |
 | `--color <mode>` | `original` | Color mode for video too |
-| `--audio` | off | Embed the source audio track |
+| `--audio` | **on** | Audio ikut otomatis bila sumber punya audio |
+| `--no-audio` | — | Force silence |
 | `--no-audio` | — | Force audio off |
 | `--audio-format <f>` | `mp3` | `mp3`, `m4a`, `ogg` |
 | `--audio-bitrate <b>` | `128k` | Audio bitrate |
@@ -329,14 +330,21 @@ The bundled font is `assets/fonts/DejaVuSansMono.ttf` (Bitstream Vera license, s
 
 ## Audio
 
-When the source is a video, `--audio` extracts the soundtrack and embeds it inside the generated player.
+Audio is **automatic**. When the source video has a soundtrack, it is extracted and embedded without asking. Use `--no-audio` when you want a silent render.
+
+For the players it is embedded into the file; for MP4/WebM it is muxed back in as AAC:
+
+```bash
+glyphter clip.mp4 -o clip.mp4          # audio included automatically
+glyphter clip.mp4 -o clip.mp4 --no-audio
+```
 
 - `.js` writes the track to a temp file and plays it with `ffplay`, `mpv`, `cvlc`, or `sox`, whichever is present. If none exists, or if the machine has no audio device (`/dev/snd`), it says so on stderr and lists the temp file path instead of failing silently.
 - `.sh` does the same in pure bash.
 - `.html` embeds the track as a base64 blob and reveals a play button, since browsers block autoplay.
 - `.mp4` / `.webm` are re-muxed: the ASCII render is encoded, then the original audio is attached as AAC 160k with `+faststart`.
 
-Silence during playback is controlled with `GLYPHTER_AUDIO=off`.
+Silence during playback is controlled with `GLYPHTER_AUDIO=off`. Silence at export time is controlled with `--no-audio` (CLI) or `audio: false` (library). If the source has no soundtrack, the CLI says so and writes a video-only file instead of failing.
 
 Verified on the shipped examples:
 
@@ -570,7 +578,7 @@ If the players do not autoplay above, download them directly:
 
 | Output | What happens |
 | --- | --- |
-| `.mp4` / `.webm` | Frames are encoded, then the source track is attached as **AAC 160k** with `+faststart` |
+| `.mp4` / `.webm` | Frames are encoded, then the source track is attached as **AAC 160k** with `+faststart` (automatic) |
 | `.js` | The track is embedded as base64 and played through `ffplay`, `mpv`, `cvlc`, or `sox` |
 | `.sh` | Same, in pure bash |
 | `.html` | Embedded as a blob with a play button, since browsers block autoplay |

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] — 2026-12-09
+
+### Changed
+
+- Audio is now carried over automatically. If the source video has a soundtrack it is embedded in players and muxed into MP4/WebM without needing `--audio`.
+- Added `--no-audio` to force a silent render, and `audio: false` for the library equivalent.
+- When the source has no soundtrack, the CLI reports it and writes a video-only file instead of failing.
+
 ## [1.0.2] — 2026-12-09
 
 ### Changed
