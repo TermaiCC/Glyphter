@@ -6,15 +6,23 @@ const path = require("path");
 const glyphter = require("./index");
 const presets = require("./presets");
 
-const HELP = `glyphter · image to ASCII / dither / braille
+function commandLabel() {
+  const entry = process.argv[1] || "";
+  const base = path.basename(entry, path.extname(entry));
+  if (!base || base === "cli") return "node cli.js";
+  return base;
+}
+
+function buildHelp(CLI) {
+  return `glyphter · image to ASCII / dither / braille
 
 Pemakaian:
-  node cli.js <gambar|video|folder> [opsi]
-  node cli.js <gambar> --out hasil.txt
-  node cli.js <gambar> --mode dither --method bayer8 --palette gameboy --out hasil.png
-  node cli.js <gambar> --format html --anim rain --out hasil.html
-  node cli.js <gambar> --format js --anim scramble --out hasil.js && node hasil.js
-  node cli.js --info
+  ${CLI} <gambar|video|folder> [opsi]
+  ${CLI} <gambar> --out hasil.txt
+  ${CLI} <gambar> --mode dither --method bayer8 --palette gameboy --out hasil.png
+  ${CLI} <gambar> --format html --anim rain --out hasil.html
+  ${CLI} <gambar> --format js --anim scramble --out hasil.js && node hasil.js
+  ${CLI} --info
 
 Opsi umum:
   -o, --out <file>        File keluaran (ekstensi menentukan format)
@@ -68,21 +76,24 @@ Opsi umum:
       --info              Tampilkan informasi engine
 
 Folder gambar → animasi:
-  node cli.js ./frames --frames 120 -c 90 -o play.sh
+  ${CLI} ./frames --frames 120 -c 90 -o play.sh
 
 Video → player terminal:
-  node cli.js video.mp4 --frames 200 -c 90 -o play.sh
-  node cli.js video.mp4 --frames 200 -c 90 -o play.js
-  node cli.js video.mp4 --frames 120 -c 100 --color original -o play.js
-  node cli.js video.mp4 --frames 150 -c 100 -o video.gif
+  ${CLI} video.mp4 --frames 200 -c 90 -o play.sh
+  ${CLI} video.mp4 --frames 200 -c 90 -o play.js
+  ${CLI} video.mp4 --frames 120 -c 100 --color original -o play.js
+  ${CLI} video.mp4 --frames 150 -c 100 -o video.gif
 
 Contoh:
-  node cli.js foto.jpg -c 120 --stdout
-  node cli.js foto.jpg -c 80 --charset blocks --color palette --palette gameboy -o art.txt
-  node cli.js foto.jpg -m dither -c 160 --method halftone --dot-size 6 -o dither.png
-  node cli.js foto.jpg -m braille -c 100 -o braille.txt
-  node cli.js foto.jpg -o art.svg --cell-width 10
-  node cli.js foto.jpg -o art.gif --reveal dissolve`;
+  ${CLI} foto.jpg -c 120 --stdout
+  ${CLI} foto.jpg -c 80 --charset blocks --color palette --palette gameboy -o art.txt
+  ${CLI} foto.jpg -m dither -c 160 --method halftone --dot-size 6 -o dither.png
+  ${CLI} foto.jpg -m braille -c 100 -o braille.txt
+  ${CLI} foto.jpg -o art.svg --cell-width 10
+  ${CLI} foto.jpg -o art.gif --reveal dissolve`;
+}
+
+const HELP = buildHelp("glyphter");
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -264,12 +275,15 @@ async function main() {
     args = parseArgs(process.argv.slice(2));
   } catch (error) {
     console.error(`✖ ${error.message}\n`);
-    console.log(HELP);
+    console.log(buildHelp(commandLabel()));
     process.exit(1);
   }
 
+  const CLI = commandLabel();
+  const help = buildHelp(CLI);
+
   if (args.help || (!args._.length && !args.info)) {
-    console.log(HELP);
+    console.log(help);
     return;
   }
 

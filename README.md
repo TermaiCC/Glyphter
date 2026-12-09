@@ -56,6 +56,8 @@ npm install
 node cli.js examples/input/sample-01.jpg -c 100 --print
 ```
 
+The CLI prints its own name when you ask for help, so it reads correctly whether you call the global binary, the local `bin/glyphter.js`, or `node cli.js`.
+
 ---
 
 ## Quick start
@@ -80,6 +82,30 @@ node play.js
 # same thing as a bash script
 glyphter clip.mp4 -c 96 --color original -o play.sh
 bash play.sh
+```
+
+Or import it and drive everything from code — CommonJS, ESM, and TypeScript all resolve to the same implementation:
+
+```js
+// CommonJS
+const glyphter = require("glyphter");
+
+// ESM
+import glyphter from "glyphter";
+import { convert, toText, save } from "glyphter";
+
+const grid = convert("photo.jpg", { cols: 120, charset: "blocks", weight: 0.4 });
+console.log(toText(grid));
+save(grid, "art.png", { cellWidth: 8 });
+```
+
+```ts
+// TypeScript ships its own declarations
+import { convert, toText, ConvertOptions, GridResult } from "glyphter";
+
+const options: ConvertOptions = { cols: 120, mode: "ascii", weight: 0.3 };
+const grid = convert("photo.jpg", options) as GridResult;
+console.log(toText(grid));
 ```
 
 ---
@@ -681,7 +707,7 @@ Peak memory for a 240-column conversion sits around 110 MB. Columns are capped a
 ```bash
 npm test                      # 26 functional tests + ESM entry check
 node examples/build.js        # regenerate all example outputs
-node cli.js --info            # inspect the engine
+glyphter --info            # inspect the engine
 ```
 
 The test suite covers character-grid consistency, every dither method, tonal correlation of rendered output against the source image, all export formats, terminal player syntax and payload integrity, color and audio embedding, font bundling, and a guard that the core modules never reference paths outside the package.
