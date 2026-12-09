@@ -26,6 +26,7 @@ Opsi umum:
       --sample <2..4>     Subsample per sel (default 3)
       --invert            Balik kecerahan
       --mapping <n>       Gamma brightness (default 1)
+      --local-contrast <0..1>  Pertajam kontras lokal per sel (default 0)
       --font <file>       Font TTF/OTF monospace
       --color <mode>      original | mono | palette
       --fg <#hex>         Warna depan
@@ -119,10 +120,12 @@ function parseArgs(argv) {
     "--weight": "weight",
     "--sample": "sample",
     "--mapping": "mapping",
+    "--local-contrast": "localContrast",
     "--font": "font",
     "--color": "colorMode",
     "--fg": "fg",
     "--bg": "bg",
+    "-p": "palette",
     "--palette": "palette",
     "--mood": "mood",
     "--brightness": "brightness",
@@ -179,7 +182,7 @@ function parseArgs(argv) {
     "cols", "rows", "weight", "sample", "mapping", "brightness", "contrast", "gamma",
     "saturation", "hue", "blur", "sharpen", "edges", "quantize", "cellWidth", "cellHeight",
     "pixel", "fps", "frames", "levels", "intensity", "angle", "dotSize", "spacing",
-    "opacity", "fontSize", "glow", "bloomIntensity", "bloomRadius", "bloomThreshold",
+    "localContrast", "opacity", "fontSize", "glow", "bloomIntensity", "bloomRadius", "bloomThreshold",
     "grainIntensity", "grainSize", "scanlinesOpacity", "scanlinesSpacing",
     "vignetteIntensity", "vignetteRadius", "chromaticOffset", "phosphorIntensity",
     "crtAmount", "quality", "cellAspect",

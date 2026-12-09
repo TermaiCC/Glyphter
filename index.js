@@ -272,8 +272,10 @@ function animationFrames(result, opts = {}) {
       for (let x = 0; x < frame.width; x++) {
         let visible;
         if (style === "dissolve") {
-          const n = ((x * 12.9898 + y * 78.233) * 43758.5453) % 1;
-          visible = Math.abs(n) < progress;
+          let h = x * 374761393 + y * 668265263;
+          h = (h ^ (h >> 13)) * 1274126177;
+          h = h ^ (h >> 16);
+          visible = ((h >>> 0) / 4294967295) < progress;
         } else if (style === "slide") {
           visible = x / frame.width < progress;
         } else {

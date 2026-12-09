@@ -447,13 +447,49 @@ Exposes `charsets`, `palettes`, `ditherMethods`, and the Bayer `matrices` if you
 
 Two clips in `examples/input/` are used as fixtures. One is a wide-screen clip, the other is a vertical clip.
 
-![sample-01 preview](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/sample-01-preview.png)
+![charsets](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/01-charsets.png)
 
-*Left: source frame. Right: 150-column ASCII render, `neon` mood.*
+![ascii vs braille](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/02-ascii-vs-braille.png)
 
-![sample-02 preview](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/sample-02-preview.png)
+![dither methods](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/03-dither-methods.png)
 
-*Left: source frame. Right: halftone dither locked to the Gameboy palette.*
+![palettes](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/04-palettes.png)
+
+![moods](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/05-moods.png)
+
+![effects](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/06-effects.png)
+
+![color modes](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/07-color-modes.png)
+
+![image animation](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/08-image-animation.gif)
+
+![terminal player screenshot](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/09-terminal-player.png)
+
+![output formats](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/10-output-formats.png)
+
+![video sample 01](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/11-video-sample-01.gif)
+
+![video sample 02](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/12-video-sample-02.gif)
+
+### Recorded terminal playback
+
+The recordings below are captured from an actual terminal render of the generated players, frame by frame, with the original audio track muxed in. They are MP4 files, so GitHub shows them as video.
+
+- [Terminal recording — sample 01](docs/previews/13-terminal-recording-sample-01.mp4) (48 frames, 1400×900, AAC audio)
+- [Terminal recording — sample 02](docs/previews/14-terminal-recording-sample-02.mp4)
+
+### High detail
+
+![high detail](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/15-detail-200cols.png)
+
+*200 columns, `detailed` charset, shape weight 0.45.*
+
+Regenerate the whole gallery with:
+
+```bash
+node docs/build-gallery.js
+node docs/record-terminal.js
+```
 
 ### Input
 
