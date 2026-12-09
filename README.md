@@ -4,12 +4,11 @@ Turn images and videos into ASCII, dither, or braille art — and export the res
 
 Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI and a library (CJS + ESM + TypeScript types).
 
-```
-                                        ..::--
-                              ..:---=+**#%@@@@%*+=
-                          .:-=+*#%@@@@@@@@@@@@@@@%*-
-                       .:=*#%@@@@@@@@@@@@@@@@@@@@@%=
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/15-detail-200cols.png" alt="Glyphter — 200 columns, detailed charset" width="820">
+</p>
+
+<p align="center"><em>200 columns · <code>detailed</code> charset · shape weight 0.45 · 24-bit color</em></p>
 
 ---
 
@@ -477,12 +476,6 @@ The recordings below are captured from an actual terminal render of the generate
 
 - [Terminal recording — sample 01](docs/previews/13-terminal-recording-sample-01.mp4) (48 frames, 1400×900, AAC audio)
 - [Terminal recording — sample 02](docs/previews/14-terminal-recording-sample-02.mp4)
-
-### High detail
-
-![high detail](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/15-detail-200cols.png)
-
-*200 columns, `detailed` charset, shape weight 0.45.*
 
 Regenerate the whole gallery with:
 
