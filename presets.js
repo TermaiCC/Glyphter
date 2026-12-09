@@ -17,6 +17,15 @@ const charsets = {
   custom: " .:+*#@",
 };
 
+const uniform = {
+  chat: " ░▒▓█",
+  "chat-blocks": " ▁▂▃▄▅▆▇█",
+  "chat-quad": " ▖▌▛█",
+  "chat-shade": " ░▒▓█",
+};
+
+Object.assign(charsets, uniform);
+
 const palettes = {
   mono: ["#000000", "#ffffff"],
   grayscale: ["#000000", "#555555", "#aaaaaa", "#ffffff"],

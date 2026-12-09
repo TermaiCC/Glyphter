@@ -922,33 +922,10 @@ Peak memory for a 240-column conversion sits around 110 MB. Columns are capped a
 ## Development
 
 ```bash
-npm test                      # 26 functional tests + ESM entry check
-node examples/build.js        # regenerate all example outputs
-glyphter --info            # inspect the engine
+npm test                       # run the test suite
+node examples/build.js         # regenerate the example outputs
+glyphter --info                # inspect the engine
 ```
-
-The test suite covers character-grid consistency, every dither method, tonal correlation of rendered output against the source image, all export formats, terminal player syntax and payload integrity, color and audio embedding, font bundling, and a guard that the core modules never reference paths outside the package.
-
----
-
-## Publishing
-
-The package is ready for the public registry.
-
-```bash
-npm login                      # authenticate once
-npm test                       # 26 tests must pass, and prepublishOnly enforces this
-npm pack --dry-run             # inspect the tarball (26 files, ~1.6 MB)
-npm publish --access public    # publish
-```
-
-If `npm publish` returns `E403 ... Two-factor authentication or granular access token with bypass 2FA enabled is required`, the registry is refusing the token rather than the package. Create a **granular access token** with *bypass 2FA* enabled (Account → Access Tokens → Generate New Token → Granular → check *bypass two-factor authentication*), then publish with it:
-
-```bash
-npm publish --access public --//registry.npmjs.org/:_authToken=<token>
-```
-
-The published tarball contains only the runtime files, the bundled font, the type declarations, the docs images, and this README. Tests, examples, and the internal release script are excluded through `files` and `.npmignore`.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "glyphter",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Turn images and videos into ASCII, dither, or braille art \u2014 as text, PNG, SVG, GIF, MP4, or a self-contained terminal player.",
   "keywords": [
     "ascii",

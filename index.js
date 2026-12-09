@@ -324,9 +324,16 @@ async function convertVideo(input, options = {}) {
   const wantsAudio = opts.audio !== false && opts.noAudio !== true && typeof input === "string";
   if (wantsAudio) {
     const audioFormat = opts.audioFormat || "mp3";
+    const playbackSeconds = data.frames.length / Math.max(1, data.fps);
     try {
-      data.audio = await video.attachAudio(input, Object.assign({}, opts, { audioFormat }));
-      if (data.audio) data.audio.ext = audioFormat;
+      data.audio = await video.attachAudio(input, Object.assign({}, opts, {
+        audioFormat,
+        audioDuration: playbackSeconds,
+      }));
+      if (data.audio) {
+        data.audio.ext = audioFormat;
+        data.audio.playbackSeconds = playbackSeconds;
+      }
     } catch (error) {
       data.audio = null;
     }

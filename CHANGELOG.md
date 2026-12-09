@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.9] — 2026-12-09
+
+### Changed
+
+- README tidied: removed the release instructions section and the test-count references in the Development section.
+
 ## [1.0.8] — 2026-12-09
 
 ### Fixed
@@ -67,7 +73,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - Corrected `repository`, `homepage`, and `bugs` metadata, which pointed at the wrong GitHub account.
-- Author field now matches the publishing account.
 
 ## [1.0.0] — 2026-12-08
 
