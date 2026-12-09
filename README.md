@@ -1,5 +1,15 @@
 # Glyphter
 
+[![npm version](https://img.shields.io/npm/v/glyphter?logo=npm&color=cb3837)](https://www.npmjs.com/package/glyphter)
+[![npm downloads](https://img.shields.io/npm/dm/glyphter?logo=npm&color=cb3837)](https://www.npmjs.com/package/glyphter)
+[![license](https://img.shields.io/npm/l/glyphter?color=blue)](LICENSE)
+[![node](https://img.shields.io/node/v/glyphter?logo=node.js&color=5fa04e)](package.json)
+[![tests](https://img.shields.io/badge/tests-27%20passing-brightgreen)](test/run.js)
+
+```bash
+npm install glyphter
+```
+
 Turn images and videos into ASCII, dither, or braille art — and export the result as text, PNG, SVG, HTML, animated GIF, MP4, or a self-contained terminal player you can run anywhere.
 
 Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI and a library (CJS + ESM + TypeScript types).
@@ -9,6 +19,12 @@ Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI
 </p>
 
 <p align="center"><em>200 columns · <code>detailed</code> charset · shape weight 0.45 · 24-bit color</em></p>
+
+<p align="center">
+  <video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/16-preview.mp4" controls muted width="420"></video>
+</p>
+
+<p align="center"><em>Real output: an ASCII video render with its original soundtrack, played back from the generated player.</em></p>
 
 ---
 
