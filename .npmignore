@@ -10,3 +10,4 @@ test/
 *.log
 .nyc_output/
 coverage/
+.npmrc

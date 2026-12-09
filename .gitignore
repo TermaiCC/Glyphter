@@ -9,3 +9,4 @@ demo-out/
 npm-debug.log*
 coverage/
 *.tgz
+.npmrc

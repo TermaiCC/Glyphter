@@ -21,6 +21,7 @@ Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI
 - [Modes](#modes)
 - [Color](#color)
 - [Audio](#audio)
+- [Video with audio (MP4)](#video-with-audio-mp4)
 - [Video to terminal player](#video-to-terminal-player)
 - [Library usage](#library-usage)
 - [API reference](#api-reference)
@@ -311,6 +312,17 @@ When the source is a video, `--audio` extracts the soundtrack and embeds it insi
 
 Silence during playback is controlled with `GLYPHTER_AUDIO=off`.
 
+Verified on the shipped examples:
+
+```bash
+$ ffprobe -v error -show_entries stream=codec_type,codec_name -of default=nw=1 \
+    examples/output/sample-01-with-audio.mp4
+codec_type=video
+codec_name=h264
+codec_type=audio
+codec_name=aac
+```
+
 ---
 
 ## Video to terminal player
@@ -470,12 +482,88 @@ Two clips in `examples/input/` are used as fixtures. One is a wide-screen clip, 
 
 ![video sample 02](https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/12-video-sample-02.gif)
 
+### Video with audio (MP4)
+
+These are the video exports. Each one is an ASCII render of the source clip with the **original soundtrack re-muxed in as AAC**, exactly what `--audio` produces. Click to play.
+
+<table>
+<tr>
+<td width="50%" align="center">
+
+**sample-01 · truecolor + audio**
+
+<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/examples/output/sample-01-with-audio.mp4" controls muted width="380"></video>
+
+`glyphter clip.mp4 -c 84 --frames 48 --sample-fps 8 --audio -o clip.mp4`
+
+</td>
+<td width="50%" align="center">
+
+**sample-02 · gameboy palette + audio**
+
+<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/examples/output/sample-02-with-audio.mp4" controls muted width="380"></video>
+
+`glyphter clip.mp4 -c 88 -p gameboy --audio -o clip.mp4`
+
+</td>
+</tr>
+</table>
+
 ### Recorded terminal playback
 
-The recordings below are captured from an actual terminal render of the generated players, frame by frame, with the original audio track muxed in. They are MP4 files, so GitHub shows them as video.
+Captured frame by frame from the generated players, with the source audio track muxed in.
 
-- [Terminal recording — sample 01](docs/previews/13-terminal-recording-sample-01.mp4) (48 frames, 1400×900, AAC audio)
-- [Terminal recording — sample 02](docs/previews/14-terminal-recording-sample-02.mp4)
+<table>
+<tr>
+<td width="50%" align="center">
+
+**sample-01 player running**
+
+<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/13-terminal-recording-sample-01.mp4" controls muted width="380"></video>
+
+</td>
+<td width="50%" align="center">
+
+**sample-02 player running**
+
+<video src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/14-terminal-recording-sample-02.mp4" controls muted width="380"></video>
+
+</td>
+</tr>
+</table>
+
+If the players do not autoplay above, download them directly:
+[sample-01](examples/output/sample-01-with-audio.mp4) ·
+[sample-02](examples/output/sample-02-with-audio.mp4) ·
+[terminal recording 01](docs/previews/13-terminal-recording-sample-01.mp4) ·
+[terminal recording 02](docs/previews/14-terminal-recording-sample-02.mp4)
+
+### Audio pipeline
+
+`--audio` does three things, depending on the output:
+
+| Output | What happens |
+| --- | --- |
+| `.mp4` / `.webm` | Frames are encoded, then the source track is attached as **AAC 160k** with `+faststart` |
+| `.js` | The track is embedded as base64 and played through `ffplay`, `mpv`, `cvlc`, or `sox` |
+| `.sh` | Same, in pure bash |
+| `.html` | Embedded as a blob with a play button, since browsers block autoplay |
+| `.gif` | No audio (GIF has no audio track) |
+
+Verify the mux yourself:
+
+```bash
+ffprobe -v error -show_entries stream=codec_type,codec_name \
+  -of default=nw=1 examples/output/sample-01-with-audio.mp4
+# codec_name=h264  codec_type=video
+# codec_name=aac   codec_type=audio
+```
+
+If the machine has no audio device, the players say so instead of failing silently:
+
+```
+glyphter: perangkat audio tidak tersedia, suara tidak keluar. Berkas audio: /tmp/glyphter-player-18422.mp3
+```
 
 Regenerate the whole gallery with:
 
