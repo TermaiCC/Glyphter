@@ -234,7 +234,7 @@ function save(result, file, opts = {}) {
     if (opts.chat) return exporter.writeText(file, toChat(result, opts));
     return exporter.writeText(file, toText(result, opts));
   }
-  if (ext === ".wa" || ext === ".whatsapp" || ext === ".chat") {
+  if (ext === ".chat") {
     return exporter.writeText(file, toChat(result, opts));
   }
   if (ext === ".ans" || ext === ".ansi" || ext === ".term") {

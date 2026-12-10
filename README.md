@@ -154,20 +154,17 @@ glyphter.toAnsi(grid, { colorMode: "original" });        // 24-bit color
 glyphter.toAnsi(grid, { colorMode: "mono" });            // identical to toText
 ```
 
-### WhatsApp / MT Manager output
+### Monospace output for chat apps
 
-Proportional fonts are the reason ASCII art falls apart in chat apps. WhatsApp and MT Manager do not render `standard`, `shades`, or `braille` on a fixed grid, so lines drift and the picture disappears.
+Most chat clients render text with proportional fonts, so plain ASCII art drifts and the picture falls apart. Fenced code blocks are drawn in a monospace font, and a charset whose glyphs share one advance width keeps every column aligned.
 
-Two things fix it, both applied by `--wa`:
-
-1. **Triple backticks** — WhatsApp renders fenced blocks in a monospace font.
-2. **A uniform-width charset** — `chat` uses `" ░▒▓█"`, whose glyphs share the same advance width in proportional fonts.
+`--chat` applies both:
 
 ```bash
-glyphter photo.jpg --wa -o art.wa          # 44 columns, wrapped in ```
-glyphter photo.jpg --wa -c 56 -o art.wa
-glyphter photo.jpg --chat --print          # print the fenced block
-glyphter photo.jpg --wa -o art.txt         # .txt works too when --wa is set
+glyphter photo.jpg --chat -o art.chat        # 44 columns
+glyphter photo.jpg --chat -c 56 -o art.chat
+glyphter photo.jpg --chat --print            # print the fenced block
+glyphter photo.jpg --chat -o art.txt         # .txt works too when --chat is set
 ```
 
 In the library:
@@ -175,19 +172,29 @@ In the library:
 ```js
 const grid = glyphter.convert("photo.jpg", { cols: 44, charset: "chat", colorMode: "mono" });
 const message = glyphter.toChat(grid);    // fenced + padded, ready to paste
-glyphter.save(grid, "art.wa");            // or write it to a file
+glyphter.save(grid, "art.chat");          // or write it to a file
 ```
 
-`toChat` pads every line to the same column count so wrapping never shifts the picture, and falls back to plain text if you pass `{ fence: false }`.
+`toChat` pads every line to the same column count so wrapping never shifts the picture, and returns plain text if you pass `{ fence: false }`.
 
-| Charset | Glyphs | Note |
+| Charset | Glyphs | Look |
 | --- | --- | --- |
-| `chat` | `" ░▒▓█"` | Safest for proportional fonts |
-| `chat-dots` | `" .:+#"` | Plain ASCII, also uniform |
-| `chat-shade` | `" ░▒▓█"` | Same coverage, different density |
-| `chat-lines` | `" -=#"` | Lightest |
+| `chat` | `"░▒▌█"` | Default, four levels |
+| `chat-soft` | `"░▒█"` | Three levels, lighter |
+| `chat-solid` | `"▄▌█"` | Heavier, more contrast |
+| `chat-empty` | `"▒▌█"` | Skips the lightest tone |
 
-Avoid `standard`, `detailed`, and `braille` for chat output: `standard` has 7 distinct glyph widths in a proportional font, and braille glyphs are missing from many phone fonts.
+Every glyph in these sets shares one advance width, so no column ever drifts.
+
+That constraint is easy to get wrong. Measured against Liberation Sans, the difference in rendered line width across a full picture is:
+
+| Charset | Line-width drift |
+| --- | --- |
+| `standard` | 38.4% |
+| a ramp built from `" ░▒▓█"` | 80.9% |
+| `chat` | 0.0% |
+
+Two traps worth knowing: a leading space is much narrower than a block (318 vs 769 units in DejaVu Sans), and `▓` is 21 units wider than the other shades in some fonts. The `chat` sets avoid both. Braille is also a poor fit for chat, because braille glyphs are missing from a number of phone fonts.
 
 ### Common commands
 

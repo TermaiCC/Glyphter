@@ -478,6 +478,68 @@ test("mode mono memakai escape minimal", () => {
   assert.ok(!ansi.includes("\x1b["), "mono seharusnya tanpa escape sama sekali");
 });
 
+test("toChat membungkus teks dan menjaga lebar kolom", () => {
+  const grid = glyphter.convert(path.join(tmp, "input.png"), { cols: 24, charset: "chat", weight: 0.45, colorMode: "mono" });
+  const message = glyphter.toChat(grid);
+  const lines = message.split("\n");
+
+  assert.strictEqual(lines[0], "```");
+  assert.strictEqual(lines[lines.length - 1], "```");
+
+  const body = lines.slice(1, -1);
+  assert.strictEqual(body.length, grid.rows);
+  for (const line of body) {
+    assert.strictEqual([...line].length, grid.cols, "baris tidak selebar kolom");
+  }
+
+  const plain = glyphter.toChat(grid, { fence: false });
+  assert.ok(!plain.startsWith("```"), "fence:false harus tanpa pagar");
+});
+
+test("charset chat punya lebar glyph seragam", () => {
+  const opentype = require("opentype.js");
+  const fonts = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+  ].filter((file) => fs.existsSync(file));
+  assert.ok(fonts.length, "tidak ada font proporsional untuk diuji");
+
+  for (const file of fonts) {
+    const font = opentype.loadSync(file);
+    for (const name of ["chat", "chat-soft", "chat-solid", "chat-empty"]) {
+      const chars = [...presets.charsets[name]];
+      const widths = new Set(chars.map((c) => Math.round(font.getAdvanceWidth(c, 1000))));
+      assert.strictEqual(widths.size, 1, `${name} tidak seragam di ${require("path").basename(file)}`);
+    }
+  }
+});
+
+test("drift lebar baris nol pada output chat", () => {
+  const opentype = require("opentype.js");
+  const font = opentype.loadSync("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf");
+  const source = path.join(tmp, "input.png");
+
+  for (const charset of ["chat", "chat-soft", "chat-solid", "chat-empty"]) {
+    const grid = glyphter.convert(source, { cols: 40, charset, weight: 0.45, colorMode: "mono", invert: true });
+    const text = glyphter.toText(grid, { trimRight: false });
+    const widths = text.split("\n").map((line) =>
+      [...line].reduce((sum, ch) => sum + font.getAdvanceWidth(ch, 1000), 0),
+    );
+    const min = Math.min(...widths);
+    const max = Math.max(...widths);
+    assert.strictEqual(max, min, `${charset} drift ${(((max - min) / min) * 100).toFixed(1)}%`);
+  }
+});
+
+test("save mendukung ekstensi .chat", () => {
+  const grid = glyphter.convert(path.join(tmp, "input.png"), { cols: 20, charset: "chat", colorMode: "mono" });
+  const file = path.join(tmp, "out.chat");
+  glyphter.save(grid, file, { chat: true });
+  const text = fs.readFileSync(file, "utf8");
+  assert.ok(text.startsWith("```"));
+  assert.ok(text.trimEnd().endsWith("```"));
+});
+
 async function run() {
   makeTestImage();
   let failed = 0;

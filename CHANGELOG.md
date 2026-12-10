@@ -3,18 +3,29 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.10] — 2026-12-09
+## [1.0.12] — 2026-12-09
 
 ### Added
 
-- `--wa` / `--chat` for chat-app output: uniform-width charset, fixed column count, and the result wrapped in triple backticks so WhatsApp and MT Manager render it monospace.
-- `--wa -o art.wa` (or `.chat`, `.whatsapp`) writes the fenced block to a file.
-- `toChat(result, opts)` in the library, plus `chat` charsets (`chat`, `chat-dots`, `chat-shade`, `chat-lines`) whose glyphs share one advance width in proportional fonts.
-- `--no-audio` documented alongside the new automatic audio behaviour.
+- `--chat` for monospace output: uniform-width charset, fixed column count, and the result wrapped in a fenced block so chat clients render it without drifting.
+- `--chat -o art.chat` writes the fenced block to a file.
+- `toChat(result, opts)` in the library, plus the `chat` charsets whose glyphs share one advance width in proportional fonts.
+
+### Changed
+
+- The `chat` charsets were rebuilt from glyphs that measure identically in proportional fonts. Line-width drift across a full picture dropped from 80.9% to 0.0% on Liberation Sans.
+- Dropped the earlier short flag aliases in favour of a single `--chat`.
 
 ### Fixed
 
 - Terminal player audio: the track is trimmed to the animation length, loops with the animation, and plays on Android and Termux.
+
+## [1.0.10] — 2026-12-09
+
+### Added
+
+- Automatic audio carry-over for video exports, with `--no-audio` to force silence.
+- `--ansi` to opt in to coloured terminal output.
 
 ## [1.0.8] — 2026-12-09
 

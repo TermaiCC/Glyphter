@@ -18,10 +18,10 @@ const charsets = {
 };
 
 const chatSets = {
-  chat: " ░▒▓█",
-  "chat-dots": " .:+#",
-  "chat-shade": " ░▒▓█",
-  "chat-lines": " -=#",
+  chat: "░▒▌█",
+  "chat-soft": "░▒█",
+  "chat-solid": "▄▌█",
+  "chat-empty": "▒▌█",
 };
 
 Object.assign(charsets, chatSets);

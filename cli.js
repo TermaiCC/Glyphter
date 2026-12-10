@@ -75,9 +75,8 @@ Opsi umum:
       --print             Cetak hasil langsung ke terminal (teks polos)
       --stdout            Sama dengan --print
       --ansi              Cetak dengan warna ANSI (butuh terminal truecolor)
-      --chat, --wa        Format untuk WhatsApp/MT Manager: charset seragam,
-                          lebar tetap (default 44 kolom), dibungkus triple backtick
-                          agar tampil monospace di chat
+      --chat              Blok monospace: charset seragam, lebar tetap
+                          (default 44 kolom), dibungkus triple backtick
       --info              Tampilkan informasi engine
 
 Folder gambar → animasi:
@@ -97,8 +96,8 @@ Contoh:
   ${CLI} foto.jpg -o art.svg --cell-width 10
   ${CLI} foto.jpg -o art.gif --reveal dissolve
 
-WhatsApp / MT Manager (monospace):
-  ${CLI} foto.jpg --wa -c 44 -o art.wa
+Blok monospace:
+  ${CLI} foto.jpg --chat -c 44 -o art.chat
   ${CLI} foto.jpg --chat --print`;
 }
 
@@ -123,8 +122,6 @@ function parseArgs(argv) {
     "--play": "play",
     "--print": "print",
     "--chat": "chat",
-    "--wa": "chat",
-    "--whatsapp": "chat",
     "--ansi": "ansi",
     "--no-ansi": "noAnsi",
     "--plain": "plain",
@@ -322,16 +319,12 @@ async function main() {
 
   const opts = Object.assign({}, args);
   delete opts._;
-  delete opts.whatsapp;
   if (opts.chat) {
     delete opts.chat;
-    delete opts.wa;
     opts.chat = true;
     if (opts.charset === undefined) opts.charset = "chat";
     if (opts.cols === undefined) opts.cols = 44;
     if (opts.colorMode === undefined) opts.colorMode = "mono";
-  } else {
-    delete opts.wa;
   }
   if (opts.noAudio) {
     delete opts.noAudio;
