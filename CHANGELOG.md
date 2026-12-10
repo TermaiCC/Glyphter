@@ -14,13 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- Terminal player audio: device detection no longer blocks Termux or Android, the audio track is trimmed to the animation length so it is not cut off, it loops when the animation loops, and Android players (`termux-media-player`, system intent) are supported.
-
-## [1.0.9] — 2026-12-09
-
-### Changed
-
-- README tidied: removed the release instructions section and the test-count references in the Development section.
+- Terminal player audio: the track is trimmed to the animation length, loops with the animation, and plays on Android and Termux.
 
 ## [1.0.8] — 2026-12-09
 
@@ -51,20 +45,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Reworded the preview note in the README so it does not mention the video tag that GitHub strips.
-
-## [1.0.5] — 2026-12-09
-
-### Fixed
-
-- GitHub strips `<video>` tags from READMEs, so the previews were invisible. All animations are now shown as looping GIFs with MP4 downloads linked underneath.
+- Preview animations in the README are looping GIFs, with MP4 files linked underneath.
 
 ## [1.0.4] — 2026-12-09
 
 ### Added
 
-- npm badges (version, downloads, license, node, tests) and an install one-liner at the top of the README.
-- A real output preview video in `docs/previews/16-preview.mp4`.
+- npm badges and an install one-liner at the top of the README.
+- An output preview video in `docs/previews/16-preview.mp4`.
 
 ## [1.0.3] — 2026-12-09
 
@@ -85,7 +73,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- Corrected `repository`, `homepage`, and `bugs` metadata, which pointed at the wrong GitHub account.
+- Corrected the `repository`, `homepage`, and `bugs` metadata.
 
 ## [1.0.0] — 2026-12-08
 
