@@ -71,6 +71,7 @@ Opsi umum:
       --audio             Paksa sertakan audio video
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
+      --3d, --three       Render 3D interaktif (khusus keluaran .html, gambar & video)
       --play              Langsung putar di terminal setelah dibuat
       --print             Cetak hasil langsung ke terminal (teks polos)
       --stdout            Sama dengan --print
@@ -125,6 +126,12 @@ function parseArgs(argv) {
     "--ansi": "ansi",
     "--no-ansi": "noAnsi",
     "--plain": "plain",
+    "--3d": "three",
+    "--three": "three",
+    "--wireframe": "wireframe",
+    "--no-rotate": "noRotate",
+    "--no-controls": "noControls",
+    "--no-inline": "noInline",
     "--info": "info",
     "--help": "help",
     info: "info",
@@ -176,6 +183,12 @@ function parseArgs(argv) {
     "--dot-size": "dotSize",
     "--dot-shape": "dotShape",
     "--spacing": "spacing",
+    "--size": "characterSize",
+    "--depth": "depth",
+    "--depth-mode": "depthMode",
+    "--background": "background",
+    "--rotate": "autoRotate",
+    "--pixel-ratio": "pixelRatio",
     "--format": "format",
     "--opacity": "opacity",
     "--font-size": "fontSize",
@@ -208,7 +221,8 @@ function parseArgs(argv) {
     "localContrast", "opacity", "fontSize", "glow", "bloomIntensity", "bloomRadius", "bloomThreshold",
     "grainIntensity", "grainSize", "scanlinesOpacity", "scanlinesSpacing",
     "vignetteIntensity", "vignetteRadius", "chromaticOffset", "phosphorIntensity",
-    "crtAmount", "quality", "cellAspect",
+    "crtAmount", "quality", "cellAspect", "characterSize", "depth",
+    "autoRotate", "pixelRatio",
   ]);
 
   for (let i = 0; i < argv.length; i++) {
@@ -331,6 +345,18 @@ async function main() {
     delete opts.audio;
     opts.audio = false;
   }
+  if (opts.noRotate) {
+    delete opts.noRotate;
+    opts.autoRotate = 0;
+  }
+  if (opts.noControls) {
+    delete opts.noControls;
+    opts.controls = false;
+  }
+  if (opts.noInline) {
+    delete opts.noInline;
+    opts.inline = false;
+  }
   if (opts.noSerpentine) {
     delete opts.noSerpentine;
     opts.serpentine = false;
@@ -344,6 +370,9 @@ async function main() {
   }
   if (!opts.out) opts.out = path.join(path.dirname(input), `${path.basename(input, path.extname(input))}.txt`);
   if (args.format && !path.extname(opts.out)) opts.out = `${opts.out}.${args.format}`;
+  if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
+    opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
+  }
 
   const started = Date.now();
   const isVideo = /^https?:\/\//i.test(input) || glyphter.video.isVideoFile(input) || glyphter.video.isDirectory(input);

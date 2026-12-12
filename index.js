@@ -13,8 +13,10 @@ const exporter = require("./lib/export");
 const video = require("./lib/video");
 const player = require("./lib/player");
 const chat = require("./lib/chat");
+const three = require("./lib/three");
 
 const MODES = ["ascii", "dither", "braille"];
+const THREE_DEPTH_MODES = three.DEPTH_MODES;
 const MOODS = ["default", "retro", "terminal", "print", "neon", "blueprint"];
 
 function normalizeOptions(opts = {}) {
@@ -267,7 +269,12 @@ function save(result, file, opts = {}) {
     glow: opts.glow || 0,
   };
 
-  if (ext === ".html" || ext === ".htm") return exporter.writeHtml(file, clip, meta);
+  if (ext === ".html" || ext === ".htm") {
+    if (opts.three || opts.depth !== undefined || opts.depthMode !== undefined || /\.3d\.html$/i.test(file)) {
+      return write3D(file, result, opts);
+    }
+    return exporter.writeHtml(file, clip, meta);
+  }
   if (ext === ".js" || ext === ".mjs") return exporter.writeTerminalPlayer(file, clip, meta);
 
   if (ext === ".png" || ext === ".jpg" || ext === ".jpeg") {
@@ -377,9 +384,30 @@ function saveVideo(data, file, opts = {}) {
     return player.writeShPlayer(file, player.buildPayload(data.frames, meta));
   }
   if (ext === ".html" || ext === ".htm") {
+    if (opts.three || opts.threeD || opts.depth !== undefined || opts.depthMode !== undefined || /\.3d\.html?$/i.test(file)) {
+      return three.writeVideoHtml(file, data, opts);
+    }
     return player.writeHtmlPlayer(file, player.buildPayload(data.frames, meta));
   }
   throw new Error(`Format player tidak dikenal: ${ext}. Gunakan .js, .sh, atau .html.`);
+}
+
+function to3D(file, result, opts = {}) {
+  return three.write(file, result, opts);
+}
+
+function write3D(file, result, opts = {}) {
+  return three.write(file, result, opts);
+}
+
+function toThree(result, opts = {}) {
+  const scene = three.sceneInstances(result, opts);
+  const typeface = three.buildTypeface(opts.font);
+  return {
+    scene,
+    typeface,
+    html: three.htmlDocument(scene, typeface, opts),
+  };
 }
 
 function info() {
@@ -411,6 +439,9 @@ Object.assign(glyphter, {
   toChat,
   toImage,
   toSVG,
+  to3D,
+  toThree,
+  three,
   save,
   animationFrames,
   info,
@@ -427,6 +458,7 @@ Object.assign(glyphter, {
   exporter,
   MODES,
   MOODS,
+  THREE_DEPTH_MODES,
 });
 
 module.exports = glyphter;

@@ -131,6 +131,8 @@ export interface ConvertOptions {
   dotShape?: "round" | "square" | "diamond";
   spacing?: number;
   cmykAngles?: { cyan: number; magenta: number; yellow: number; black: number };
+  three?: boolean | ThreeOptions;
+  threeD?: boolean;
 }
 
 export interface GridResult {
@@ -184,6 +186,24 @@ export interface BrailleResult {
 }
 
 export type ConvertResult = GridResult | DitherResult | BrailleResult;
+
+export type DepthMode = "flat" | "brightness" | "density" | "ripple" | "stairs";
+
+export interface ThreeOptions {
+  depth?: number;
+  depthMode?: DepthMode;
+  characterSize?: number;
+  spacing?: number;
+  autoRotate?: number;
+  background?: string;
+  colorMode?: ColorMode;
+  wireframe?: boolean;
+  glow?: boolean;
+  controls?: boolean;
+  inline?: boolean;
+  pixelRatio?: number;
+  title?: string;
+}
 
 export interface SaveOptions extends ConvertOptions {
   cellWidth?: number;

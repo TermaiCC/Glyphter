@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/glyphter?logo=npm&color=cb3837)](https://www.npmjs.com/package/glyphter)
 [![license](https://img.shields.io/npm/l/glyphter?color=blue)](LICENSE)
 [![node](https://img.shields.io/node/v/glyphter?logo=node.js&color=5fa04e)](package.json)
-[![tests](https://img.shields.io/badge/tests-27%20passing-brightgreen)](test/run.js)
+[![tests](https://img.shields.io/badge/tests-42%20passing-brightgreen)](test/run.js)
 
 ```bash
 npm install glyphter
@@ -26,6 +26,12 @@ Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI
 
 <p align="center"><em>Real output, animated. <a href="docs/previews/16-preview.mp4">Full video with audio (MP4, 33s)</a></em></p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/17-3d-image.png" alt="Glyphter 3D — interactive WebGL glyph export" width="820">
+</p>
+
+<p align="center"><em>3D export · <code>--3d</code> · real extruded glyph geometry you can orbit and zoom in the browser. <a href="docs/previews/18-3d-video.mp4">3D video with audio (MP4, 5s)</a></em></p>
+
 ---
 
 ## Table of contents
@@ -39,6 +45,7 @@ Written in plain CommonJS, no native add-ons, no build step. Ships as both a CLI
 - [Audio](#audio)
 - [Video with audio (MP4)](#video-with-audio-mp4)
 - [Video to terminal player](#video-to-terminal-player)
+- [3D (WebGL)](#3d-webgl)
 - [Library usage](#library-usage)
 - [API reference](#api-reference)
 - [Examples](#examples)
@@ -79,6 +86,12 @@ The CLI prints its own name when you ask for help, so it reads correctly whether
 ## Quick start
 
 ```bash
+# image → interactive 3D scene (opens in a browser)
+glyphter photo.jpg --3d -o photo.3d.html
+
+# video → 3D scene with audio
+glyphter clip.mp4 --3d --frames 120 -o clip.3d.html
+
 # image to text
 glyphter photo.jpg -c 120 -o art.txt
 
@@ -446,6 +459,70 @@ glyphter ./frames -c 90 -o play.sh
 ```
 
 ---
+
+## 3D (WebGL)
+
+Instead of sending the art as text, glyphter can extrude every character into real
+geometry and hand you a **single self-contained HTML file**. Open it in any browser:
+orbit with the mouse, zoom with the wheel or pinch, and everything runs offline — the
+three.js runtime and the font are embedded in the file.
+
+Depth is per cell, so bright areas push forward and dark areas recede. With `--3d` on a
+video, playback, audio, and the orbit camera are all wired up automatically.
+
+```bash
+# image → interactive 3D scene
+glyphter photo.jpg --3d -o photo.3d.html
+glyphter photo.jpg --3d --charset shades --depth 1.4 --depth-mode stairs -o relief.html
+
+# video → 3D scene, plays in the browser with its own audio track
+glyphter clip.mp4 --3d --frames 120 --sample-fps 12 -c 90 -o clip.3d.html
+
+# wireframe look, locked camera, no HUD
+glyphter photo.jpg --3d --wireframe --no-rotate --no-controls -o wire.html
+```
+
+Any `--3d` output is forced to `.html`, no matter what extension you pass to `-o`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--3d`, `--three` | off | Build the interactive 3D HTML export |
+| `--depth <n>` | `1` | Global extrusion depth multiplier |
+| `--depth-mode <mode>` | `brightness` | How per-cell depth is derived: `flat`, `brightness`, `density`, `ripple`, `stairs` |
+| `--size <n>` | `1` | Character size inside its cell |
+| `--spacing <n>` | `1` | Gap between cells |
+| `--background <color>` | `#07070c` | Scene background, any CSS color or `#rrggbb` |
+| `--rotate <n>` | `0.25` | Auto-rotate speed, `0` disables it |
+| `--wireframe` | off | Draw edges only |
+| `--pixel-ratio <n>` | `2` | Renderer pixel ratio (lower it on weak GPUs) |
+| `--no-rotate` | — | Lock the camera rotation |
+| `--no-controls` | — | Disable mouse orbit and zoom |
+| `--no-inline` | — | Load three.js from the CDN instead of embedding it |
+
+The generated page exposes a small control surface on `window.glyphter` if you want to
+drive it from a script, a screenshot tool, or a test runner:
+
+```js
+window.glyphter.stats();            // { placed, meshes, glyphs, triangles, frame, count }
+window.glyphter.pause(true);        // freeze the animation loop
+window.glyphter.seek(42);           // jump to an exact video frame and render it
+window.glyphter.seek(42, { yaw: -0.4, pitch: 0.25 });
+window.glyphter.setView({ yaw: 0, pitch: 0.3, fit: true });
+window.glyphter.fitDistance();      // camera distance that frames the whole scene
+```
+
+Same thing from the library:
+
+```js
+const glyphter = require("glyphter");
+
+const image = await glyphter.convert("photo.jpg", { cols: 110, charset: "shades" });
+const result = await glyphter.convertAsync("photo.jpg", { cols: 110, charset: "shades" });
+glyphter.toThree(image, "photo.3d.html", { depth: 1.2, depthMode: "stairs", background: "#07070c" });
+
+// or from raw data, without touching the filesystem
+const html = glyphter.three.write("photo.jpg", result, { three: true, wireframe: false });
+```
 
 ## Library usage
 
@@ -953,6 +1030,39 @@ Peak memory for a 240-column conversion sits around 110 MB. Columns are capped a
 ---
 
 ## Requirements
+
+Everything runs on plain Node.js — there is no native add-on and no build step, so the
+same install works on a laptop, a VPS, or an Android device under Termux.
+
+| Need | When | Install |
+| --- | --- | --- |
+| Node.js 16+ | always | `pkg install nodejs` (Termux), `apt install nodejs`, or nvm |
+| ffmpeg + ffprobe | video input only | `pkg install ffmpeg` (Termux), `apt install ffmpeg`, `brew install ffmpeg` |
+| Any modern browser | opening `.html`, `.3d.html`, or the terminal player | already there |
+
+### Termux
+
+```bash
+pkg update && pkg install nodejs ffmpeg
+npm install -g glyphter
+
+glyphter photo.jpg -o art.txt
+glyphter clip.mp4 -o player.html
+glyphter photo.jpg --3d -o scene.3d.html
+```
+
+A few notes for phone-only setups:
+
+- Still images, dither, braille, SVG, PNG, GIF, chat and 3D output need **only Node.js**.
+- `ffmpeg`/`ffprobe` are used exclusively for video input and for MP4 output. If they are
+  missing, glyphter says so instead of failing silently.
+- For very large videos on a phone, lower the work with `-c 60 --frames 90 --sample-fps 10`.
+- Columns are what really matter for legibility: `-c 100` and up is comfortable in Termux,
+  while WhatsApp and similar chat apps look best around `-c 44 --chat`.
+- If the terminal garbles colors, add `--plain` (also aliased as `--no-color`) for pure
+  monochrome text.
+
+### Requirements
 
 - Node.js 16 or newer.
 - Dependencies: `opentype.js`, `pngjs`, `jpeg-js`, `gifenc`. All pure JavaScript.

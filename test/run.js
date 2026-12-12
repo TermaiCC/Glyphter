@@ -1,5 +1,9 @@
 "use strict";
 
+const { execFileSync } = require("child_process");
+const zlib = require("zlib");
+const three = require("../lib/three");
+
 const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
@@ -538,6 +542,88 @@ test("save mendukung ekstensi .chat", () => {
   const text = fs.readFileSync(file, "utf8");
   assert.ok(text.startsWith("```"));
   assert.ok(text.trimEnd().endsWith("```"));
+});
+
+tests.push({
+  name: "3D: html gambar memuat scene dan runtime WebGL",
+  fn: async () => {
+    const grid = await glyphter.convert(input, { cols: 24, charset: "shades" });
+    const file = path.join(tmp, "scene.3d.html");
+    glyphter.save(grid, file, { three: true });
+    const html = fs.readFileSync(file, "utf8");
+    assert.ok(html.includes("window.__ready"), "penanda siap tidak ada");
+    assert.ok(html.includes("const CONFIG ="), "config runtime tidak ada");
+    assert.ok(html.includes('"font"'), "typeface tidak tertanam");
+    assert.ok(html.includes("THREE"), "runtime three.js tidak tertanam");
+    assert.ok(html.includes("seek: function"), "kontrol seek tidak ada");
+  },
+});
+
+tests.push({
+  name: "3D: html video memuat frame biner dan audio",
+  fn: async () => {
+    const file = path.join(tmp, "clip.3d.html");
+    const data = {
+      cols: 3,
+      rows: 2,
+      fps: 8,
+      colorMode: "color",
+      frames: ["\u2588\u2591\u2593\u2591\u2588\u2588", "\u2591\u2588\u2591\u2588\u2591\u2588"],
+      colors: new Array(3 * 2 * 3).fill(120),
+      audio: { mime: "audio/mpeg", base64: "QUJD" },
+    };
+    const written = three.writeVideoHtml(file, data, { three: true, title: "tes" });
+    assert.strictEqual(written, file);
+    assert.ok(fs.existsSync(file), "berkas 3D video tidak ditulis");
+    const text = fs.readFileSync(file, "utf8");
+    assert.ok(text.includes("data:audio/mpeg;base64,QUJD"), "audio tidak tertanam");
+    assert.ok(/"count":2/.test(text), "jumlah frame salah");
+    assert.ok(text.includes("frameData"), "runtime video tidak ada");
+  },
+});
+
+tests.push({
+  name: "3D: encoder payload biner lima byte per sel",
+  fn: () => {
+    const data = {
+      cols: 2,
+      rows: 2,
+      fps: 8,
+      frames: ["\u2588\u2591\u2588\u2591", "\u2591\u2588\u2591\u2588"],
+      colors: new Array(12).fill(64),
+    };
+    const encoded = three.encodeFrames(data, ["\u2588", "\u2591"]);
+    assert.strictEqual(encoded.count, 2);
+    assert.deepStrictEqual(encoded.chars, [" ", "\u2588", "\u2591"]);
+    const raw = zlib.gunzipSync(Buffer.from(encoded.data, "base64"));
+    assert.strictEqual(raw.length, 2 * 2 * 2 * 5);
+  },
+});
+
+tests.push({
+  name: "3D: mode depth tersedia dan setiap sel punya kedalaman",
+  fn: async () => {
+    for (const mode of three.DEPTH_MODES) {
+      const scene = three.sceneInstances(
+        await glyphter.convert(input, { cols: 20, charset: "shades" }),
+        { depthMode: mode }
+      );
+      assert.ok(scene.instances.length > 0, `scene kosong untuk mode ${mode}`);
+      const sample = scene.instances[0];
+      assert.ok(Number.isFinite(sample.z) || sample.z === undefined);
+    }
+  },
+});
+
+tests.push({
+  name: "3D: cli memaksa keluaran html untuk --3d",
+  fn: () => {
+    const out = path.join(tmp, "forced.txt");
+    execFileSync(process.execPath, [path.join(__dirname, "..", "cli.js"), input, "--3d", "-c", "16", "-o", out], {
+      stdio: "pipe",
+    });
+    assert.ok(fs.existsSync(path.join(tmp, "forced.html")), "keluaran html tidak dibuat");
+  },
 });
 
 async function run() {

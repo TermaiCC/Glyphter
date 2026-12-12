@@ -1,7 +1,7 @@
 DejaVu Sans Mono
 ===============
 
-Font ini disertakan bersama grainrad agar mesin glyph bekerja tanpa
+Font ini disertakan bersama glyphter agar mesin glyph bekerja tanpa
 ketergantungan pada font sistem VPS.
 
 Sumber : https://dejavu-fonts.github.io/

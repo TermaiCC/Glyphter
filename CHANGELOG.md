@@ -1,3 +1,28 @@
+# 1.1.0
+
+Interactive 3D export, plus a couple of things that were missing around it.
+
+### Added
+
+- `--3d` (alias `--three`): extrude every character into real geometry and write a single
+  self-contained HTML scene. Works for images and for videos, and the font plus the
+  three.js runtime travel inside the file, so it runs offline.
+- Extrusion controls: `--depth`, `--depth-mode` (`flat`, `brightness`, `density`, `ripple`,
+  `stairs`), `--size`, `--spacing`, `--background`, `--rotate`, `--wireframe`,
+  `--pixel-ratio`, `--no-rotate`, `--no-controls`, `--no-inline`.
+- Video scenes carry their own audio, playback and orbit camera.
+- `window.glyphter` control surface in every 3D page: `stats()`, `pause()`, `seek()`,
+  `setView()`, `fitDistance()`.
+- `glyphter.three` in the library API (`write`, `writeVideoHtml`, `buildTypeface`,
+  `sceneInstances`, `encodeFrames`, `DEPTH_MODES`), with CJS, ESM and TypeScript types.
+- 3D previews in `docs/previews` (image, video with audio, poster).
+
+### Changed
+
+- `--3d` always targets `.html`, whatever extension is passed to `-o`.
+- Missing `ffmpeg`/`ffprobe` now prints install hints for apt, brew and Termux.
+- `assets/three` is shipped with the package so 3D output works right after `npm install`.
+
 # Changelog
 
 All notable changes to this project are documented here.

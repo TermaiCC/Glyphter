@@ -1,7 +1,7 @@
 {
   "name": "glyphter",
-  "version": "1.0.12",
-  "description": "Turn images and videos into ASCII, dither, or braille art \u2014 as text, PNG, SVG, GIF, MP4, or a self-contained terminal player.",
+  "version": "1.1.0",
+  "description": "Turn images and videos into ASCII, dither, braille, or interactive 3D WebGL art \u2014 as text, PNG, SVG, GIF, MP4, HTML, or a self-contained terminal player.",
   "keywords": [
     "ascii",
     "ascii-art",
@@ -16,7 +16,11 @@
     "cli",
     "gif",
     "mp4",
-    "opentype"
+    "opentype",
+    "three",
+    "webgl",
+    "3d",
+    "braille-art"
   ],
   "license": "MIT",
   "author": "TermaiCC",
@@ -58,6 +62,8 @@
     "lib/",
     "assets/fonts/DejaVuSansMono.ttf",
     "assets/fonts/LICENSE.txt",
+    "assets/three/three.module.min.js.gz",
+    "assets/three/LICENSE.txt",
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
