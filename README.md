@@ -516,6 +516,15 @@ glyphter clip.mp4 --3d -o clip.3d.html
 # video, tuned: fewer frames, richer charset
 glyphter clip.mp4 --3d --charset shades -c 90 --frames 120 --sample-fps 12 -o clip-hd.3d.html
 
+# dressed-up scene: gradient sky, floor grid, soft shadow, depth fog, gentle wave
+glyphter photo.jpg --3d --charset shades -c 90 --bg-top "#0b1226" --bg-bottom "#02030a" --grid --shadow --fog 0.35 --wave 0.6 --stats --sharp -o dressed.3d.html
+
+# living scene: the object floats and turns on its own, glyphs ripple in
+glyphter photo.jpg --3d --float 0.5 --turntable 0.4 --reveal 2.5 -o alive.3d.html
+
+# colour-graded and locked down: no pan, tight zoom range, no toolbar
+glyphter photo.jpg --3d --3d-brightness 1.15 --3d-contrast 1.2 --3d-saturate 0.7 --no-pan --min-zoom 0.6 --max-zoom 2 --no-toolbar -o graded.3d.html
+
 # straight from a URL, image or video, no download step
 glyphter https://example.com/photo.jpg --3d -o remote.3d.html
 glyphter https://example.com/clip.mp4 --3d --frames 90 -o remote-clip.3d.html
@@ -545,6 +554,41 @@ glyphter https://example.com/clip.mp4 --3d --frames 90 -o remote-clip.3d.html
 | `--no-hud` | — | Hide the info strip |
 | `--pixel-ratio <n>`, `--dpr <n>` | `2` | Renderer pixel ratio, lower it on weak GPUs |
 | `--no-inline` | — | Load three.js from a CDN instead of embedding it |
+| `--bg-top <color>` / `--bg-bottom <color>` | — | Gradient background, top to bottom |
+| `--fog <0..1>` | `0` | Depth fog, higher is thicker |
+| `--grid` / `--grid-color <color>` | off / `#3a4152` | Floor grid under the scene |
+| `--shadow` | off | Soft contact shadow beneath the glyphs |
+| `--wave <n>` | `0` | Surface wave amplitude, `0` is still |
+| `--float <n>` | `0` | Whole object drifts up and down |
+| `--turntable <n>` | `0` | Spins the object itself, not the camera |
+| `--reveal <sec>` | `0` | Glyphs grow in over this many seconds |
+| `--damping <0..1>` | `0.12` | How smoothly the camera settles after you let go |
+| `--min-zoom <n>` / `--max-zoom <n>` | `0.35` / `4` | Zoom limits, relative to the fitted view |
+| `--sharp` | off | Render at the full device pixel ratio, crispest edges |
+| `--3d-brightness <n>` / `--3d-contrast <n>` / `--3d-saturate <n>` | `1` | Colour grading for the scene |
+| `--stats` | off | Show the frame rate in the corner |
+| `--paused` | off | Start video scenes paused |
+| `--no-pan` | — | Disable right-drag / two-finger panning |
+| `--no-toolbar` | — | Hide the reset / wireframe / PNG / fullscreen buttons |
+
+### Controls
+
+| Gesture | Action |
+| --- | --- |
+| Drag | Orbit around the scene |
+| Right-drag, or drag with `Shift` | Pan |
+| Mouse wheel, or pinch two fingers | Zoom |
+| Two-finger drag | Pan |
+| Double-click | Reset the view |
+| Arrow keys | Orbit step by step |
+| `+` / `-` | Zoom in / out |
+| `R` | Reset view |
+| `W` | Toggle wireframe |
+| `F` | Fullscreen |
+| `S` | Save a PNG snapshot |
+| `Space` | Pause / resume video |
+
+Movement eases to a stop, and auto-rotation pauses while you are dragging, so the camera never fights your hand. Zoom is clamped between `--min-zoom` and `--max-zoom`.
 
 ### Driving the scene from code
 
@@ -555,6 +599,12 @@ screenshots, recordings, tests, or embedding the scene in another app:
 | --- | --- |
 | `glyphter.stats()` | `{ placed, meshes, glyphs, triangles, frame, count }` |
 | `glyphter.pause(true)` | freezes the animation loop, `false` resumes |
+| `glyphter.reset()` | returns the camera to its starting view |
+| `glyphter.snapshot()` | downloads the current frame as a PNG |
+| `glyphter.fullscreen()` | toggles fullscreen |
+| `glyphter.wireframe()` | toggles wireframe rendering |
+| `glyphter.options` | the live configuration object |
+| `glyphter.setOption(key, value)` | changes one option at runtime, e.g. `setOption("fog", 0.5)` |
 | `glyphter.seek(index)` | jumps to an exact video frame and renders it |
 | `glyphter.seek(index, { yaw, pitch })` | same, with a camera angle for that frame |
 | `glyphter.setView({ yaw, pitch, distance, fit })` | place the camera |

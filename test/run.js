@@ -679,6 +679,63 @@ tests.push({
 });
 
 tests.push({
+  name: "3D: opsi tampilan dan gerak mengalir ke payload",
+  fn: async () => {
+    const art = await glyphter.convert(input, { cols: 16, charset: "standard" });
+    const file = path.join(tmp, "dressed.3d.html");
+    glyphter.save(art, file, {
+      three: true,
+      bgTop: "#0b1226",
+      bgBottom: "#02030a",
+      fog: 0.35,
+      grid: true,
+      gridColor: "#445577",
+      shadow: true,
+      wave: 0.6,
+      float: 0.4,
+      reveal: 2,
+      turntable: 0.3,
+      stats: true,
+      toolbar: false,
+      paused: true,
+      pan: false,
+      damping: 0.2,
+      minZoom: 0.5,
+      maxZoom: 3,
+      sharp: true,
+      contrast: 1.2,
+      saturate: 0.8,
+      brightness: 1.1,
+    });
+    const html = fs.readFileSync(file, "utf8");
+    assert.ok(/"gradient":true/.test(html), "gradasi tidak aktif");
+    assert.ok(/"bgTop":"#0b1226"/.test(html), "bgTop salah");
+    assert.ok(/"fog":0.35/.test(html), "fog salah");
+    assert.ok(/"grid":true/.test(html), "grid tidak aktif");
+    assert.ok(/"shadow":true/.test(html), "shadow tidak aktif");
+    assert.ok(/"wave":0.6/.test(html), "wave salah");
+    assert.ok(/"float":0.4/.test(html), "float salah");
+    assert.ok(/"reveal":2/.test(html), "reveal salah");
+    assert.ok(/"turntable":0.3/.test(html), "turntable salah");
+    assert.ok(/"stats":true/.test(html), "stats tidak aktif");
+    assert.ok(/"toolbar":false/.test(html), "toolbar tidak mati");
+    assert.ok(/"paused":true/.test(html), "paused tidak aktif");
+    assert.ok(/"pan":false/.test(html), "pan tidak mati");
+    assert.ok(/"damping":0.2/.test(html), "damping salah");
+    assert.ok(/"minZoom":0.5/.test(html), "minZoom salah");
+    assert.ok(/"maxZoom":3/.test(html), "maxZoom salah");
+    assert.ok(/"sharp":true/.test(html), "sharp tidak aktif");
+    assert.ok(/"contrast":1.2/.test(html), "contrast salah");
+    assert.ok(/"saturate":0.8/.test(html), "saturate salah");
+    assert.ok(/"brightness":1.1/.test(html), "brightness salah");
+    assert.ok(/id="toolbar"/.test(html), "markup toolbar hilang");
+    assert.ok(/id="fps"/.test(html), "markup fps hilang");
+    assert.ok(/setOption: function/.test(html), "API setOption hilang");
+    assert.ok(/snapshot: snapshot/.test(html), "API snapshot hilang");
+  },
+});
+
+tests.push({
   name: "3D: opsi kamera dan gaya mengalir ke payload",
   fn: async () => {
     const art = await glyphter.convert(input, { cols: 16, charset: "standard" });

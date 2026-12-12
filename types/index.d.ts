@@ -212,6 +212,27 @@ export interface ThreeOptions {
   zoom?: number;
   pixelRatio?: number;
   title?: string;
+  bgTop?: string;
+  bgBottom?: string;
+  fog?: number;
+  grid?: boolean;
+  gridColor?: string;
+  shadow?: boolean;
+  wave?: number;
+  float?: number;
+  reveal?: number;
+  turntable?: number;
+  stats?: boolean;
+  toolbar?: boolean;
+  paused?: boolean;
+  pan?: boolean;
+  damping?: number;
+  minZoom?: number;
+  maxZoom?: number;
+  sharp?: boolean;
+  contrast?: number;
+  saturate?: number;
+  brightness?: number;
 }
 
 export interface SaveOptions extends ConvertOptions {

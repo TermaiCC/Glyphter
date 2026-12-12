@@ -1,3 +1,23 @@
+# 1.1.3
+
+The 3D page is easier to move around and has more ways to look.
+
+### Fixed
+
+- Dragging no longer fights the camera. Auto-rotate now pauses while you drag and resumes after, instead of overwriting your position every frame.
+- Zoom is smooth and clamped, and the view eases to a stop instead of snapping.
+
+### Added
+
+- Full pointer controls: drag to orbit, right-drag or two fingers to pan, wheel or pinch to zoom, double-click to reset. Keyboard works too (arrows, +/-, R, W, F, S, space).
+- `--sharp` renders at the device pixel ratio so glyphs stay crisp when you zoom right in, and `--dpr` sets the cap.
+- Gradient background with `--bg-top` / `--bg-bottom`, depth fog with `--fog`, a floor grid with `--grid`, and a soft contact shadow with `--shadow`.
+- Motion: `--wave`, `--float`, `--turntable`, `--reveal`, and `--paused` for video.
+- Colour grading for the 3D scene: `--3d-brightness`, `--3d-contrast`, `--3d-saturate`.
+- `--stats` shows the frame rate, and a small toolbar (reset, wireframe, PNG snapshot, fullscreen) can be hidden with `--no-toolbar`.
+- Camera limits with `--min-zoom` / `--max-zoom`, `--damping` for how smoothly the view settles, and `--no-pan` to disable panning.
+- `window.glyphter` gains `reset()`, `snapshot()`, `fullscreen()`, `wireframe()`, `setOption()`, and `options`.
+
 # 1.1.2
 
 Video input now accepts the same shapes as image input.

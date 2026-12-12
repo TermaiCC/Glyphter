@@ -73,6 +73,45 @@ Opsi umum:
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
       --3d, --three       Render 3D interaktif (khusus keluaran .html, gambar & video)
+      --depth <n>         Kedalaman ekstrusi glyph (default 1)
+      --depth-mode <m>    flat | brightness | density | ripple | stairs
+      --size <n>          Ukuran karakter (default 1)
+      --spacing <n>       Jarak antar sel (default 1)
+      --background <c>    Warna latar (default #07070c)
+      --bg-top <c>        Atas gradasi latar (bersama --bg-bottom)
+      --bg-bottom <c>     Bawah gradasi latar
+      --flat-color <c>    Satu warna untuk semua glyph
+      --wireframe         Tampilkan kerangka kawat
+      --lit               Pencahayaan lampu (default: material rata terang)
+      --glow              Cahaya titik di depan scene
+      --grid              Lantai grid
+      --grid-color <c>    Warna grid (default #3a4152)
+      --shadow            Bayangan kontak lembut di bawah scene
+      --fog <0..1>        Kabut kedalaman (0 = mati)
+      --fov <n>           Sudut pandang kamera (default 45)
+      --yaw <n>           Sudut awal horizontal (radian)
+      --pitch <n>         Sudut awal vertikal (radian)
+      --zoom <n>          Zoom awal (1 = pas layar)
+      --min-zoom <n>      Batas zoom terdekat (default 0.35)
+      --max-zoom <n>      Batas zoom terjauh (default 4)
+      --rotate <n>        Putar kamera otomatis (rad/detik, berhenti saat digeser)
+      --no-rotate         Matikan putar otomatis
+      --turntable <n>     Putar objeknya (rad/detik)
+      --wave <n>          Gelombang permukaan (0 = mati)
+      --float <n>         Objek melayang naik-turun (0 = mati)
+      --damping <0..1>    Kehalusan gerak kamera (default 0.12)
+      --sharp             Pixel ratio penuh perangkat (paling tajam)
+      --dpr <n>           Batas pixel ratio (default 2)
+      --3d-brightness <n> Terang warna 3D (default 1)
+      --3d-contrast <n>   Kontras warna 3D (default 1)
+      --3d-saturate <n>   Saturasi warna 3D (default 1)
+      --stats             Tampilkan FPS di halaman
+      --paused            Mulai dalam keadaan jeda (video)
+      --no-pan            Matikan geser kanan-dua jari
+      --no-toolbar        Sembunyikan toolbar halaman
+      --no-controls       Matikan kontrol kamera
+      --no-hud            Sembunyikan info bawah
+      --no-inline         Muat three.js dari CDN (file lebih kecil)
       --play              Langsung putar di terminal setelah dibuat
       --print             Cetak hasil langsung ke terminal (teks polos)
       --stdout            Sama dengan --print
@@ -136,6 +175,13 @@ function parseArgs(argv) {
     "--no-rotate": "noRotate",
     "--no-controls": "noControls",
     "--no-inline": "noInline",
+    "--sharp": "sharp",
+    "--grid": "grid",
+    "--shadow": "shadow",
+    "--stats": "stats",
+    "--no-toolbar": "noToolbar",
+    "--no-pan": "noPan",
+    "--paused": "paused",
     "--info": "info",
     "--help": "help",
     info: "info",
@@ -199,6 +245,19 @@ function parseArgs(argv) {
     "--background": "background",
     "--rotate": "autoRotate",
     "--pixel-ratio": "pixelRatio",
+    "--bg-top": "bgTop",
+    "--bg-bottom": "bgBottom",
+    "--fog": "fog",
+    "--grid-color": "gridColor",
+    "--wave": "wave",
+    "--float": "float",
+    "--turntable": "turntable",
+    "--damping": "damping",
+    "--min-zoom": "minZoom",
+    "--max-zoom": "maxZoom",
+    "--3d-brightness": "brightness3d",
+    "--3d-contrast": "contrast3d",
+    "--3d-saturate": "saturate3d",
     "--format": "format",
     "--opacity": "opacity",
     "--font-size": "fontSize",
@@ -452,6 +511,11 @@ async function main() {
   }
   if (!opts.out) opts.out = path.join(sourceDir, `${baseName}.txt`);
   if (args.format && !path.extname(opts.out)) opts.out = `${opts.out}.${args.format}`;
+  if (opts.brightness3d !== undefined) { opts.brightness = opts.brightness3d; delete opts.brightness3d; }
+  if (opts.contrast3d !== undefined) { opts.contrast = opts.contrast3d; delete opts.contrast3d; }
+  if (opts.saturate3d !== undefined) { opts.saturate = opts.saturate3d; delete opts.saturate3d; }
+  if (opts.noToolbar) { opts.toolbar = false; delete opts.noToolbar; }
+  if (opts.noPan) { opts.pan = false; delete opts.noPan; }
   if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
     opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
   }
