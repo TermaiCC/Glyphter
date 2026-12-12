@@ -2,6 +2,7 @@
 "use strict";
 
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const glyphter = require("./index");
 const presets = require("./presets");
@@ -129,6 +130,9 @@ function parseArgs(argv) {
     "--3d": "three",
     "--three": "three",
     "--wireframe": "wireframe",
+    "--lit": "lit",
+    "--no-hud": "noHud",
+    "--no-color": "plain",
     "--no-rotate": "noRotate",
     "--no-controls": "noControls",
     "--no-inline": "noInline",
@@ -184,6 +188,12 @@ function parseArgs(argv) {
     "--dot-shape": "dotShape",
     "--spacing": "spacing",
     "--size": "characterSize",
+    "--flat-color": "flatColor",
+    "--fov": "fov",
+    "--yaw": "yaw",
+    "--pitch": "pitch",
+    "--zoom": "zoom",
+    "--dpr": "pixelRatio",
     "--depth": "depth",
     "--depth-mode": "depthMode",
     "--background": "background",
@@ -222,7 +232,7 @@ function parseArgs(argv) {
     "grainIntensity", "grainSize", "scanlinesOpacity", "scanlinesSpacing",
     "vignetteIntensity", "vignetteRadius", "chromaticOffset", "phosphorIntensity",
     "crtAmount", "quality", "cellAspect", "characterSize", "depth",
-    "autoRotate", "pixelRatio",
+    "autoRotate", "pixelRatio", "fov", "yaw", "pitch", "zoom",
   ]);
 
   for (let i = 0; i < argv.length; i++) {
@@ -295,6 +305,52 @@ function buildEffects(args) {
   return effects;
 }
 
+
+const REMOTE_TYPES = {
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+  "video/x-matroska": ".mkv",
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/bmp": ".bmp",
+  "audio/mpeg": ".mp3",
+  "audio/wav": ".wav",
+  "audio/ogg": ".ogg",
+};
+
+async function fetchRemote(url) {
+  const response = await fetch(url, { redirect: "follow" });
+  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
+
+  const type = String(response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  const pathname = new URL(url).pathname;
+  let name = decodeURIComponent(path.basename(pathname));
+  let ext = path.extname(name).toLowerCase();
+
+  if (!ext || !glyphter.video.isVideoFile(name)) {
+    const mapped = REMOTE_TYPES[type];
+    if (mapped) {
+      if (!name) name = "glyphter-input";
+      name = name.replace(/\.[^./\\]*$/, "") + mapped;
+      ext = mapped;
+    }
+  }
+  if (!path.extname(name)) name = `${name || "glyphter-input"}.bin`;
+
+  const file = path.join(os.tmpdir(), `glyphter-url-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${path.extname(name)}`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  fs.writeFileSync(file, bytes);
+  return { file: file, name: name.replace(/\.[^./\\]*$/, ""), bytes: bytes.length, type: type };
+}
+
+function cleanupScratch(file) {
+  if (!file) return;
+  try { fs.unlinkSync(file); } catch (error) {}
+}
+
 async function main() {
   let args;
   try {
@@ -325,8 +381,26 @@ async function main() {
     return;
   }
 
-  const input = args._[0];
-  if (!fs.existsSync(input)) {
+  const source = args._[0];
+  const remote = /^https?:\/\//i.test(source.trim());
+  let input = source;
+  let scratch = null;
+  let baseName = path.basename(source, path.extname(source));
+  let sourceDir = path.dirname(source);
+
+  if (remote) {
+    try {
+      const fetched = await fetchRemote(source);
+      scratch = fetched.file;
+      input = fetched.file;
+      baseName = fetched.name;
+      sourceDir = process.cwd();
+    } catch (error) {
+      console.error(`✖ Gagal mengunduh ${source}`);
+      console.error(`  ${error.message}`);
+      process.exit(1);
+    }
+  } else if (!fs.existsSync(input)) {
     console.error(`✖ File tidak ditemukan: ${input}`);
     process.exit(1);
   }
@@ -357,6 +431,10 @@ async function main() {
     delete opts.noInline;
     opts.inline = false;
   }
+  if (opts.noHud) {
+    delete opts.noHud;
+    opts.hud = false;
+  }
   if (opts.noSerpentine) {
     delete opts.noSerpentine;
     opts.serpentine = false;
@@ -366,26 +444,22 @@ async function main() {
   const effects = buildEffects(args);
   if (Object.keys(effects).length) opts.effects = effects;
   if (args.format && !args.out) {
-    opts.out = path.join(path.dirname(input), `${path.basename(input, path.extname(input))}.${args.format}`);
+    opts.out = path.join(sourceDir, `${baseName}.${args.format}`);
   }
-  if (!opts.out) opts.out = path.join(path.dirname(input), `${path.basename(input, path.extname(input))}.txt`);
+  if (!opts.out) opts.out = path.join(sourceDir, `${baseName}.txt`);
   if (args.format && !path.extname(opts.out)) opts.out = `${opts.out}.${args.format}`;
   if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
     opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
   }
 
   const started = Date.now();
-  const isVideo = /^https?:\/\//i.test(input) || glyphter.video.isVideoFile(input) || glyphter.video.isDirectory(input);
+  const isVideo = glyphter.video.isVideoFile(input) || glyphter.video.isDirectory(input);
   const playerExts = [".sh", ".bash"];
   const wantsPlayer = playerExts.includes(path.extname(opts.out).toLowerCase()) || (isVideo && [".js", ".html"].includes(path.extname(opts.out).toLowerCase()));
   const wantsVideoFile = isVideo && !wantsPlayer && [".gif", ".mp4"].includes(path.extname(opts.out).toLowerCase());
 
   if (wantsPlayer || wantsVideoFile) {
     try {
-      if (!fs.existsSync(input)) {
-        console.error(`✖ File tidak ditemukan: ${input}`);
-        process.exit(1);
-      }
       const data = await glyphter.convertVideo(input, opts);
       let out;
       if (wantsVideoFile) {
@@ -418,6 +492,7 @@ async function main() {
         if (runner) spawnSync(runner, [out, "once"], { stdio: "inherit" });
       }
       console.error(`✔ video ${data.cols}×${data.rows} · ${data.frames.length} frame @${data.fps}fps${data.audio ? " + audio" : ""} → ${out} (${human}) dalam ${Date.now() - started} ms`);
+      cleanupScratch(scratch);
       return;
     } catch (error) {
       console.error(`✖ ${error.message}`);
@@ -441,6 +516,7 @@ async function main() {
     console.error(
       `✔ ${result.mode} ${result.cols}×${result.rows} → ${out} (${size}) dalam ${elapsed} ms`,
     );
+    cleanupScratch(scratch);
   } catch (error) {
     console.error(`✖ ${error.message}`);
     process.exit(1);

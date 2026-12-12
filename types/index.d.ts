@@ -196,11 +196,18 @@ export interface ThreeOptions {
   spacing?: number;
   autoRotate?: number;
   background?: string;
+  flatColor?: string | null;
   colorMode?: ColorMode;
   wireframe?: boolean;
+  lit?: boolean;
   glow?: boolean;
   controls?: boolean;
+  hud?: boolean;
   inline?: boolean;
+  fov?: number;
+  yaw?: number;
+  pitch?: number;
+  zoom?: number;
   pixelRatio?: number;
   title?: string;
 }

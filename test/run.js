@@ -1,6 +1,8 @@
 "use strict";
 
-const { execFileSync } = require("child_process");
+const { execFile, execFileSync } = require("child_process");
+const { promisify } = require("util");
+const runFile = promisify(execFile);
 const zlib = require("zlib");
 const three = require("../lib/three");
 
@@ -623,6 +625,73 @@ tests.push({
       stdio: "pipe",
     });
     assert.ok(fs.existsSync(path.join(tmp, "forced.html")), "keluaran html tidak dibuat");
+  },
+});
+
+tests.push({
+  name: "3D: kontrol default tanpa muter otomatis dan tanpa overlay play",
+  fn: async () => {
+    const art = await glyphter.convert(input, { cols: 20, charset: "shades" });
+    const file = path.join(tmp, "calm.3d.html");
+    glyphter.save(art, file, { three: true });
+    const html = fs.readFileSync(file, "utf8");
+    assert.ok(!html.includes('id="play"'), "overlay play masih ada");
+    assert.ok(html.includes('id="sound"'), "tombol suara tidak ada");
+    assert.ok(/"rotate":0/.test(html), "rotasi default bukan nol");
+    assert.ok(/"lit":false/.test(html), "mode lit default salah");
+    assert.ok(/"hud":true/.test(html), "hud default salah");
+  },
+});
+
+tests.push({
+  name: "3D: opsi kamera dan gaya mengalir ke payload",
+  fn: async () => {
+    const art = await glyphter.convert(input, { cols: 16, charset: "standard" });
+    const file = path.join(tmp, "tuned.3d.html");
+    glyphter.save(art, file, {
+      three: true,
+      lit: true,
+      hud: false,
+      flatColor: "#7dd3fc",
+      fov: 30,
+      yaw: -0.5,
+      pitch: 0.3,
+      zoom: 1.4,
+      autoRotate: 0.6,
+    });
+    const html = fs.readFileSync(file, "utf8");
+    assert.ok(/"lit":true/.test(html), "lit tidak aktif");
+    assert.ok(/"hud":false/.test(html), "hud tidak mati");
+    assert.ok(/"fov":30/.test(html), "fov salah");
+    assert.ok(/"yaw":-0.5/.test(html), "yaw salah");
+    assert.ok(/"pitch":0.3/.test(html), "pitch salah");
+    assert.ok(/"zoom":1.4/.test(html), "zoom salah");
+    assert.ok(/"flatColor":"#7dd3fc"/.test(html), "flat color salah");
+  },
+});
+
+tests.push({
+  name: "cli menerima input URL dan menulis hasilnya",
+  fn: async () => {
+    const http = require("http");
+    const png = fs.readFileSync(input);
+    const server = http.createServer((req, res) => {
+      res.writeHead(200, { "content-type": "image/png", "content-length": png.length });
+      res.end(png);
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = server.address().port;
+    const out = path.join(tmp, "from-url.png");
+    try {
+      await runFile(
+        process.execPath,
+        [path.join(__dirname, "..", "cli.js"), `http://127.0.0.1:${port}/input.png`, "-c", "24", "-o", out]
+      );
+      assert.ok(fs.existsSync(out), "keluaran URL tidak dibuat");
+      assert.ok(fs.statSync(out).size > 0, "keluaran URL kosong");
+    } finally {
+      server.close();
+    }
   },
 });
 

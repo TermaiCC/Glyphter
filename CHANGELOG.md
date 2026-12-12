@@ -1,3 +1,21 @@
+# 1.1.1
+
+Dials for the 3D export, and a calmer default camera.
+
+### Added
+
+- `--lit` for directional lighting; flat shading stays the default so every glyph stays readable.
+- `--flat-color` to force a single colour across the whole scene.
+- `--fov`, `--yaw`, `--pitch`, `--zoom` to control the camera.
+- `--no-hud` (and `--no-color` as another alias for plain output), `--dpr` as a short form of `--pixel-ratio`.
+- CLI input straight from a URL: `glyphter https://example.com/photo.jpg --3d -o scene.3d.html`.
+
+### Changed
+
+- Rotation no longer happens by default — the camera only moves when you move it. Use `--rotate` for a turntable.
+- The play overlay is gone. A small `sound` pill toggles audio, and playback unlocks on first interaction.
+- `engines.node` is now declared so installs fail loudly instead of quietly on old runtimes.
+
 # 1.1.0
 
 Interactive 3D export, plus a couple of things that were missing around it.

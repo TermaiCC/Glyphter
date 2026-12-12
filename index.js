@@ -402,7 +402,9 @@ function write3D(file, result, opts = {}) {
 
 function toThree(result, opts = {}) {
   const scene = three.sceneInstances(result, opts);
-  const typeface = three.buildTypeface(opts.font);
+  const seen = new Set();
+  for (const piece of scene.instances) seen.add(piece.ch);
+  const typeface = three.buildTypeface(opts.font, Array.from(seen));
   return {
     scene,
     typeface,

@@ -1,7 +1,7 @@
 {
   "name": "glyphter",
-  "version": "1.1.0",
-  "description": "Turn images and videos into ASCII, dither, braille, or interactive 3D WebGL art \u2014 as text, PNG, SVG, GIF, MP4, HTML, or a self-contained terminal player.",
+  "version": "1.1.1",
+  "description": "Turn images and videos into ASCII, dither, braille, or interactive 3D WebGL art — as text, PNG, SVG, GIF, MP4, HTML, or a self-contained terminal player.",
   "keywords": [
     "ascii",
     "ascii-art",
@@ -73,7 +73,7 @@
     "docs/sample-01-preview.png"
   ],
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=18"
   },
   "scripts": {
     "test": "node test/run.js && node test/esm.mjs",

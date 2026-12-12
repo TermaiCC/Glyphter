@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/glyphter?logo=npm&color=cb3837)](https://www.npmjs.com/package/glyphter)
 [![license](https://img.shields.io/npm/l/glyphter?color=blue)](LICENSE)
 [![node](https://img.shields.io/node/v/glyphter?logo=node.js&color=5fa04e)](package.json)
-[![tests](https://img.shields.io/badge/tests-42%20passing-brightgreen)](test/run.js)
+[![tests](https://img.shields.io/badge/tests-45%20passing-brightgreen)](test/run.js)
 
 ```bash
 npm install glyphter
@@ -462,67 +462,188 @@ glyphter ./frames -c 90 -o play.sh
 
 ## 3D (WebGL)
 
-Instead of sending the art as text, glyphter can extrude every character into real
-geometry and hand you a **single self-contained HTML file**. Open it in any browser:
-orbit with the mouse, zoom with the wheel or pinch, and everything runs offline — the
-three.js runtime and the font are embedded in the file.
+Every glyph can be extruded into real geometry and written to a single self-contained
+HTML file. Open it anywhere: orbit by dragging, zoom with the wheel or two fingers. The
+font, the mesh data and the three.js runtime all live inside that one file, so it works
+offline with no server and no internet connection.
 
-Depth is per cell, so bright areas push forward and dark areas recede. With `--3d` on a
-video, playback, audio, and the orbit camera are all wired up automatically.
+The camera stays exactly where you leave it — nothing spins on its own unless you ask for
+it with `--rotate`. Glyphs are shaded flat by default so the whole surface reads clearly;
+add `--lit` if you want directional lighting instead. When a video carries audio, a small
+`sound` pill appears in the corner and playback starts on your first interaction.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/17-3d-image.png" width="49%" alt="3D default">
+  <img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/21-3d-lit.png" width="49%" alt="3D lit">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/20-3d-wireframe.png" width="49%" alt="3D wireframe">
+  <img src="https://raw.githubusercontent.com/TermaiCC/Glyphter/main/docs/previews/19-3d-video-poster.png" width="49%" alt="3D video poster">
+</p>
+
+<p align="center"><em>default · lit · wireframe · video frame — <a href="docs/previews/18-3d-video.mp4">3D video with audio (MP4, 5s)</a></em></p>
+
+### Examples
 
 ```bash
-# image → interactive 3D scene
+# the basic case: image → interactive scene
 glyphter photo.jpg --3d -o photo.3d.html
-glyphter photo.jpg --3d --charset shades --depth 1.4 --depth-mode stairs -o relief.html
 
-# video → 3D scene, plays in the browser with its own audio track
-glyphter clip.mp4 --3d --frames 120 --sample-fps 12 -c 90 -o clip.3d.html
+# high relief: deeper extrusion, stepped depth, denser glyphs
+glyphter photo.jpg --3d --charset shades -c 100 --depth 1.8 --depth-mode stairs -o relief.3d.html
 
-# wireframe look, locked camera, no HUD
-glyphter photo.jpg --3d --wireframe --no-rotate --no-controls -o wire.html
+# flat plate look: everything at the same height, colour kept
+glyphter photo.jpg --3d --depth-mode flat --depth 0.6 -o plate.3d.html
+
+# monochrome neon wireframe, no interface clutter
+glyphter photo.jpg --3d --wireframe --flat-color "#7dd3fc" --background "#04070f" --no-hud -o wire.3d.html
+
+# lit version with ambient + key + rim lights
+glyphter photo.jpg --3d --lit --depth 1.6 -o lit.3d.html
+
+# fixed camera angle, no mouse control (good for embedding or filming)
+glyphter photo.jpg --3d --no-rotate --no-controls --yaw -0.5 --pitch 0.3 --fov 30 --zoom 1.2 -o fixed.3d.html
+
+# slow showcase turntable
+glyphter photo.jpg --3d --rotate 0.5 --zoom 1.05 -o turntable.3d.html
+
+# heavy scene? trade quality for speed
+glyphter photo.jpg --3d -c 70 --pixel-ratio 1 --no-inline -o light.3d.html
+
+# video → scene that plays in the browser with its own audio
+glyphter clip.mp4 --3d -o clip.3d.html
+
+# video, tuned: fewer frames, richer charset
+glyphter clip.mp4 --3d --charset shades -c 90 --frames 120 --sample-fps 12 -o clip-hd.3d.html
+
+# straight from a URL, image or video, no download step
+glyphter https://example.com/photo.jpg --3d -o remote.3d.html
+glyphter https://example.com/clip.mp4 --3d --frames 90 -o remote-clip.3d.html
 ```
 
-Any `--3d` output is forced to `.html`, no matter what extension you pass to `-o`.
+`--3d` always writes `.html`, whatever extension you hand to `-o`.
+
+### Options
 
 | Option | Default | What it does |
 | --- | --- | --- |
 | `--3d`, `--three` | off | Build the interactive 3D HTML export |
-| `--depth <n>` | `1` | Global extrusion depth multiplier |
-| `--depth-mode <mode>` | `brightness` | How per-cell depth is derived: `flat`, `brightness`, `density`, `ripple`, `stairs` |
-| `--size <n>` | `1` | Character size inside its cell |
+| `--depth <n>` | `1` | Extrusion depth multiplier |
+| `--depth-mode <mode>` | `brightness` | Per-cell height: `flat`, `brightness`, `density`, `ripple`, `stairs` |
+| `--size <n>` | `1` | Glyph size inside its cell |
 | `--spacing <n>` | `1` | Gap between cells |
-| `--background <color>` | `#07070c` | Scene background, any CSS color or `#rrggbb` |
-| `--rotate <n>` | `0.25` | Auto-rotate speed, `0` disables it |
+| `--lit` | off | Directional lighting instead of flat shading |
 | `--wireframe` | off | Draw edges only |
-| `--pixel-ratio <n>` | `2` | Renderer pixel ratio (lower it on weak GPUs) |
-| `--no-rotate` | — | Lock the camera rotation |
-| `--no-controls` | — | Disable mouse orbit and zoom |
-| `--no-inline` | — | Load three.js from the CDN instead of embedding it |
+| `--flat-color <color>` | — | Force one colour for every glyph, disables per-cell colour |
+| `--background <color>` | `#07070c` | Scene background, any CSS colour |
+| `--rotate <n>` | `0` | Turntable speed; `0` means the camera only moves when you do |
+| `--no-rotate` | — | Explicitly lock auto-rotation |
+| `--controls` / `--no-controls` | on | Enable or disable mouse orbit and zoom |
+| `--fov <deg>` | `45` | Camera field of view |
+| `--yaw <rad>` / `--pitch <rad>` | `0.35` / `0.22` | Starting camera angle |
+| `--zoom <n>` | `1` | Starting zoom, higher is closer |
+| `--no-hud` | — | Hide the info strip |
+| `--pixel-ratio <n>`, `--dpr <n>` | `2` | Renderer pixel ratio, lower it on weak GPUs |
+| `--no-inline` | — | Load three.js from a CDN instead of embedding it |
 
-The generated page exposes a small control surface on `window.glyphter` if you want to
-drive it from a script, a screenshot tool, or a test runner:
+### Driving the scene from code
+
+Every generated page puts a small API on `window.glyphter`, which is handy for
+screenshots, recordings, tests, or embedding the scene in another app:
+
+| Call | Returns |
+| --- | --- |
+| `glyphter.stats()` | `{ placed, meshes, glyphs, triangles, frame, count }` |
+| `glyphter.pause(true)` | freezes the animation loop, `false` resumes |
+| `glyphter.seek(index)` | jumps to an exact video frame and renders it |
+| `glyphter.seek(index, { yaw, pitch })` | same, with a camera angle for that frame |
+| `glyphter.setView({ yaw, pitch, distance, fit })` | place the camera |
+| `glyphter.fitDistance()` | camera distance that frames the whole scene |
+| `glyphter.frame(t)` | set the orbit angle directly and render once |
 
 ```js
-window.glyphter.stats();            // { placed, meshes, glyphs, triangles, frame, count }
-window.glyphter.pause(true);        // freeze the animation loop
-window.glyphter.seek(42);           // jump to an exact video frame and render it
-window.glyphter.seek(42, { yaw: -0.4, pitch: 0.25 });
-window.glyphter.setView({ yaw: 0, pitch: 0.3, fit: true });
-window.glyphter.fitDistance();      // camera distance that frames the whole scene
+// screenshot every 10th frame of a 3D video, deterministically
+const page = await browser.newPage();
+await page.goto("file:///tmp/clip.3d.html");
+await page.waitForFunction("window.__ready === true");
+const count = await page.evaluate(() => window.glyphter.stats().count);
+for (let i = 0; i < count; i += 10) {
+  await page.evaluate((idx) => window.glyphter.seek(idx, { yaw: -0.4, pitch: 0.25 }), i);
+  await page.screenshot({ path: `frame-${i}.png` });
+}
 ```
 
-Same thing from the library:
+### From the library
 
 ```js
+// CommonJS
 const glyphter = require("glyphter");
 
-const image = await glyphter.convert("photo.jpg", { cols: 110, charset: "shades" });
-const result = await glyphter.convertAsync("photo.jpg", { cols: 110, charset: "shades" });
-glyphter.toThree(image, "photo.3d.html", { depth: 1.2, depthMode: "stairs", background: "#07070c" });
-
-// or from raw data, without touching the filesystem
-const html = glyphter.three.write("photo.jpg", result, { three: true, wireframe: false });
+// ESM
+import glyphter from "glyphter";
 ```
+
+```js
+const art = await glyphter.convert("photo.jpg", { cols: 110, charset: "shades" });
+
+// simple: save the art straight to a 3D scene
+glyphter.save(art, "photo.3d.html", { three: true });
+
+// tuned
+glyphter.save(art, "relief.3d.html", {
+  three: true,
+  depth: 1.6,
+  depthMode: "stairs",
+  lit: true,
+  background: "#07070c",
+  yaw: -0.5,
+  pitch: 0.3,
+  zoom: 1.15,
+});
+
+// lower level: build the scene and the HTML yourself, no file needed
+const built = glyphter.toThree(art, { depthMode: "density", three: true });
+built.scene.instances.length;   // how many glyphs
+built.html;                     // the full HTML document as a string
+
+// or write the file and get the HTML back at the same time
+const html = glyphter.three.write("photo.jpg", art, { three: true, wireframe: true });
+
+// raw data, no filesystem: build the scene yourself
+const scene = glyphter.three.sceneInstances(art, { depthMode: "density" });
+const page = glyphter.three.htmlDocument(
+  scene,
+  glyphter.three.buildTypeface(undefined, ["#", "█", "░"]),
+  { three: true, flatColor: "#9ad5ff", hud: false }
+);
+
+// video: same options, and the audio track rides along
+const clip = await glyphter.convertVideo("clip.mp4", { cols: 90, frames: 120, sampleFps: 12 });
+glyphter.saveVideo(clip, "clip.3d.html", { three: true, depth: 1.4 });
+```
+
+Because the input layer accepts buffers, URLs and streams, nothing has to touch the disk
+before it becomes a scene:
+
+```js
+import glyphter from "glyphter";
+
+const art = await glyphter.convertAsync("https://example.com/photo.jpg", { cols: 100 });
+glyphter.save(art, "remote.3d.html", { three: true, depthMode: "stairs" });
+
+const buf = await fs.promises.readFile("photo.jpg");
+const fromBuffer = glyphter(buf, { cols: 90, charset: "shades" });
+glyphter.save(fromBuffer, "buffer.3d.html", { three: true });
+```
+
+### Notes
+
+- The HTML file is fully self-contained unless you pass `--no-inline`.
+- Flat shading is the default because it keeps every glyph legible; `--lit` adds depth
+  cues but darkens the faces turned away from the light.
+- Large videos make large files: `--frames` and `--sample-fps` are the two dials that
+  matter most. A 90-frame scene at `-c 90` lands around 2 MB including audio.
+- Nothing is uploaded anywhere. The file is generated locally and opened locally.
 
 ## Library usage
 
