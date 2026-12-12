@@ -187,6 +187,8 @@ export interface BrailleResult {
 
 export type ConvertResult = GridResult | DitherResult | BrailleResult;
 
+export type VideoInput = string | Buffer | Uint8Array | NodeJS.ReadableStream;
+
 export type DepthMode = "flat" | "brightness" | "density" | "ripple" | "stairs";
 
 export interface ThreeOptions {
@@ -305,6 +307,7 @@ export interface GlyphterApi {
   convertAsync: typeof convertAsync;
   async: typeof convertAsync;
   convertVideo: typeof convertVideo;
+  toTextFrames: typeof videoToTextFrames;
   saveVideo: typeof saveVideo;
   video: typeof video;
   toText: typeof toText;
@@ -323,7 +326,7 @@ export interface GlyphterApi {
 }
 
 export declare const glyphter: GlyphterApi;
-export declare function convertVideo(input: string | string[], options?: VideoOptions): Promise<VideoData>;
+export declare function convertVideo(input: VideoInput, options?: VideoOptions): Promise<VideoData>;
 export declare function saveVideo(data: VideoData, file: string, options?: SaveOptions): string;
 export declare function toText(result: ConvertResult, options?: SaveOptions): string;
 export declare function toAnsi(result: ConvertResult, options?: SaveOptions): string;

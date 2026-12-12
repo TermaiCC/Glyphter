@@ -1,3 +1,18 @@
+# 1.1.2
+
+Video input now accepts the same shapes as image input.
+
+### Added
+
+- `convertVideo()` takes a URL, a `Buffer`, a `Uint8Array`, a `Readable` stream, or a `data:` URI, not just a local path. The CLI already worked this way; the library now matches it.
+- Format detection from the first bytes of the payload, so an unnamed buffer still lands with the right container.
+- The audio track is embedded for remote and buffered sources too, instead of only for local files.
+
+### Changed
+
+- `video.materializeInput()` is exported for anyone who wants the download-and-cleanup step on its own.
+- Temporary files created for remote or buffered input are always removed, including when decoding fails.
+
 # 1.1.1
 
 Dials for the 3D export, and a calmer default camera.

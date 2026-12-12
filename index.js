@@ -337,27 +337,34 @@ async function convertAsync(input, options = {}) {
 async function convertVideo(input, options = {}) {
   const opts = normalizeOptions(Object.assign({ cols: 100, frames: 200, sampleFps: 12 }, options));
   if (opts.cols === undefined) opts.cols = 100;
-  const data = await video.toTextFrames(input, Object.assign({}, opts, { cols: opts.cols }));
+  const source = await video.materializeInput(input, opts);
 
-  const wantsAudio = opts.audio !== false && opts.noAudio !== true && typeof input === "string";
-  if (wantsAudio) {
-    const audioFormat = opts.audioFormat || "mp3";
-    const playbackSeconds = data.frames.length / Math.max(1, data.fps);
-    try {
-      data.audio = await video.attachAudio(input, Object.assign({}, opts, {
-        audioFormat,
-        audioDuration: playbackSeconds,
-      }));
-      if (data.audio) {
-        data.audio.ext = audioFormat;
-        data.audio.playbackSeconds = playbackSeconds;
+  try {
+    const data = await video.toTextFrames(source.file, Object.assign({}, opts, { cols: opts.cols }));
+
+    const wantsAudio = opts.audio !== false && opts.noAudio !== true && !!source.file;
+    if (wantsAudio) {
+      const audioFormat = opts.audioFormat || "mp3";
+      const playbackSeconds = data.frames.length / Math.max(1, data.fps);
+      try {
+        data.audio = await video.attachAudio(source.file, Object.assign({}, opts, {
+          audioFormat,
+          audioDuration: playbackSeconds,
+        }));
+        if (data.audio) {
+          data.audio.ext = audioFormat;
+          data.audio.playbackSeconds = playbackSeconds;
+        }
+      } catch (error) {
+        data.audio = null;
       }
-    } catch (error) {
-      data.audio = null;
     }
+    if (source.remote) data.remote = { bytes: source.bytes };
+    data.mode = "video";
+    return data;
+  } finally {
+    source.cleanup();
   }
-  data.mode = "video";
-  return data;
 }
 
 function saveVideo(data, file, opts = {}) {

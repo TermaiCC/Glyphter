@@ -699,6 +699,8 @@ glyphter();          // { modes, moods, charsets, palettes, ditherMethods, font 
 
 ### Input types
 
+### Video input types
+
 `convert` accepts any of these. Detection is automatic, so you do not pass a flag.
 
 | Input | Example |
@@ -735,6 +737,44 @@ try {
 ```
 
 WebP and GIF are not decoded by the built-in decoders. Convert them first, or feed PNG/JPEG.
+
+### Video input types
+
+`convertVideo` takes the same shapes, so a remote clip or a buffer in memory works as well as a file on disk.
+
+| Input | Example |
+| --- | --- |
+| Local path | `await glyphter.convertVideo("clip.mp4")` |
+| HTTP(S) URL | `await glyphter.convertVideo("https://example.com/clip.mp4")` |
+| `Buffer` | `await glyphter.convertVideo(fs.readFileSync("clip.mp4"))` |
+| `Uint8Array` | `await glyphter.convertVideo(new Uint8Array(bytes))` |
+| Data URI | `await glyphter.convertVideo("data:video/mp4;base64,...")` |
+| `Readable` stream | `await glyphter.convertVideo(fs.createReadStream("clip.mp4"))` |
+
+The container is read from the first bytes of the payload, so an unnamed buffer still lands with the right format. MP4, WebM, MOV, GIF and AVI are recognised.
+
+```js
+const clip = await glyphter.convertVideo("https://example.com/holiday.mp4", {
+  cols: 100,
+  frames: 240,
+  sampleFps: 12,
+});
+
+clip.mode;            // "video"
+clip.frames.length;   // 240
+clip.audio.base64;    // mp3 track, embedded automatically
+
+await glyphter.saveVideo(clip, "holiday.3d.html", { three: true });
+```
+
+The audio track is pulled out for remote and buffered sources too, so a clip from a URL plays with sound. Pass `{ audio: false }` when you only want the frames.
+
+Remote and buffered input is written to a scratch file while ffmpeg runs and removed when decoding finishes, failures included, so a long batch leaves nothing behind in `/tmp`. `convertVideo` also works on a folder of images, and on a list of paths:
+
+```js
+await glyphter.convertVideo("./frames/", { cols: 80 });
+await glyphter.convertVideo(["a.png", "b.png", "c.png"], { cols: 80 });
+```
 
 ### Converting an image
 

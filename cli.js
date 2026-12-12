@@ -388,7 +388,8 @@ async function main() {
   let baseName = path.basename(source, path.extname(source));
   let sourceDir = path.dirname(source);
 
-  if (remote) {
+  const remoteVideo = remote && glyphter.video.isVideoFile(new URL(source).pathname);
+  if (remote && !remoteVideo) {
     try {
       const fetched = await fetchRemote(source);
       scratch = fetched.file;
@@ -400,6 +401,9 @@ async function main() {
       console.error(`  ${error.message}`);
       process.exit(1);
     }
+  } else if (remoteVideo) {
+    baseName = path.basename(new URL(source).pathname, path.extname(new URL(source).pathname)) || "glyphter-video";
+    sourceDir = process.cwd();
   } else if (!fs.existsSync(input)) {
     console.error(`✖ File tidak ditemukan: ${input}`);
     process.exit(1);
@@ -453,7 +457,7 @@ async function main() {
   }
 
   const started = Date.now();
-  const isVideo = glyphter.video.isVideoFile(input) || glyphter.video.isDirectory(input);
+  const isVideo = remoteVideo || glyphter.video.isVideoFile(input) || glyphter.video.isDirectory(input);
   const playerExts = [".sh", ".bash"];
   const wantsPlayer = playerExts.includes(path.extname(opts.out).toLowerCase()) || (isVideo && [".js", ".html"].includes(path.extname(opts.out).toLowerCase()));
   const wantsVideoFile = isVideo && !wantsPlayer && [".gif", ".mp4"].includes(path.extname(opts.out).toLowerCase());

@@ -8,6 +8,7 @@ const three = require("../lib/three");
 
 const assert = require("assert");
 const fs = require("fs");
+const http = require("http");
 const os = require("os");
 const path = require("path");
 const glyphter = require("..");
@@ -389,6 +390,40 @@ test("audio ikut tertanam di payload player", () => {
   assert.ok(source.includes("ffplay"), "player js tidak menyiapkan pemutaran audio");
   assert.ok(source.includes("mpv"), "player js tidak memiliki fallback mpv");
   assert.ok(source.includes("GLYPHTER_AUDIO"), "tidak ada opsi menonaktifkan audio");
+});
+
+test("video dari URL, buffer, dan data URI", async () => {
+  const clip = path.join(__dirname, "..", "examples", "input", "sample-02.mp4");
+  const payload = fs.readFileSync(clip);
+
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "content-type": "video/mp4", "content-length": payload.length });
+    res.end(payload);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${server.address().port}/clip.mp4`;
+
+  try {
+    const fromUrl = await glyphter.convertVideo(url, { cols: 28, frames: 8, sampleFps: 6 });
+    assert.ok(fromUrl.frames.length > 0, "URL tidak menghasilkan frame");
+    assert.ok(fromUrl.audio && fromUrl.audio.base64, "audio URL tidak dilampirkan");
+    assert.ok(fromUrl.remote && fromUrl.remote.bytes > 0, "metadata remote tidak diisi");
+
+    const fromBuffer = await glyphter.convertVideo(payload, { cols: 28, frames: 8, sampleFps: 6 });
+    assert.ok(fromBuffer.frames.length > 0, "buffer tidak menghasilkan frame");
+    assert.ok(fromBuffer.audio && fromBuffer.audio.base64, "audio buffer tidak dilampirkan");
+
+    const fromData = await glyphter.convertVideo(
+      `data:video/mp4;base64,${payload.toString("base64")}`,
+      { cols: 20, frames: 4, sampleFps: 4 },
+    );
+    assert.ok(fromData.frames.length > 0, "data URI tidak menghasilkan frame");
+
+    const sisa = fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("glyphter-input-"));
+    assert.strictEqual(sisa.length, 0, "berkas sementara tidak dibersihkan");
+  } finally {
+    server.close();
+  }
 });
 
 test("video beraudio: audio ikut otomatis, bisa dimatikan", async () => {
