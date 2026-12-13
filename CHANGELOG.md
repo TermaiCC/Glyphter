@@ -1,3 +1,7 @@
+# 1.1.5
+
+Same as 1.1.4, with the OrbitControls bundle actually included in the package.
+
 # 1.1.4
 
 The 3D page now moves the way the big viewers do.
