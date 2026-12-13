@@ -1,3 +1,16 @@
+# 1.1.4
+
+The 3D page now moves the way the big viewers do.
+
+### Changed
+
+- Camera controls are the standard OrbitControls from three.js, embedded in the file so pages still work offline. Dragging, panning and pinch zoom are damped and clamped, and auto-rotation pauses while you hold the scene.
+- Colours are written in sRGB, so the scene looks like the source image instead of washed out. `--sharp` still renders at the full device pixel ratio.
+
+### Added
+
+- Double-click resets the view, and the keyboard shortcuts (arrows, +/-, R, W, F, S, space) work alongside the mouse and touch controls.
+
 # 1.1.3
 
 The 3D page is easier to move around and has more ways to look.

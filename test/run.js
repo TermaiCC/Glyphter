@@ -736,6 +736,22 @@ tests.push({
 });
 
 tests.push({
+  name: "3D: OrbitControls resmi tertanam dan color space disetel",
+  fn: async () => {
+    const art = await glyphter.convert(input, { cols: 16, charset: "standard" });
+    const file = path.join(tmp, "orbit.3d.html");
+    glyphter.save(art, file, { three: true });
+    const html = fs.readFileSync(file, "utf8");
+    assert.ok(/OrbitControls/.test(html), "OrbitControls tidak tertanam");
+    assert.ok(/outputColorSpace/.test(html), "color space tidak disetel");
+    assert.ok(/SRGBColorSpace/.test(html), "SRGB tidak dipakai");
+    assert.ok(/enableDamping/.test(html), "damping tidak diaktifkan");
+    assert.ok(/screenSpacePanning/.test(html), "pan layar tidak diaktifkan");
+    assert.ok(/dblclick/.test(html), "reset double-click hilang");
+  },
+});
+
+tests.push({
   name: "3D: opsi kamera dan gaya mengalir ke payload",
   fn: async () => {
     const art = await glyphter.convert(input, { cols: 16, charset: "standard" });
