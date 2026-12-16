@@ -542,9 +542,10 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--size <n>` | `1` | Glyph size inside its cell |
 | `--spacing <n>` | `0.85` | Gap between cells |
 | `--lit` | off | Directional lighting instead of flat shading |
+| `--glow` | off | Point light in front of the scene for a soft glow |
 | `--wireframe` | off | Draw edges only |
 | `--flat-color <color>` | — | Force one colour for every glyph, disables per-cell colour |
-| `--background <color>` | `#07070c` | Scene background, any CSS colour |
+| `--background <color>` | `#000000` | Scene background, any CSS colour |
 | `--rotate <n>` | `0` | Turntable speed; `0` means the camera only moves when you do |
 | `--no-rotate` | — | Explicitly lock auto-rotation |
 | `--controls` / `--no-controls` | on | Enable or disable mouse orbit and zoom |
@@ -588,7 +589,7 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--depth-scale <n>` | `1` | Extra relief multiplier on top of `--depth` |
 | `--frames <n>` | all | Video frames to keep, omit for every source frame (max 3000) |
 | `--sample-fps <n>` | `12` | Video sampling rate for 3D scenes |
-| `--weight <0..1>` / `--mapping <n>` | `0.85` / `0.45` (video) | ASCII matching: brightness weight and lift for dark clips |
+| `--weight <0..1>` / `--mapping <n>` | `0` / `0.45` (video) | ASCII matching: brightness weight and lift for dark clips |
 
 ### Controls
 
@@ -664,7 +665,7 @@ glyphter.save(art, "relief.3d.html", {
   depth: 12,
   depthMode: "stairs",
   lit: true,
-  background: "#07070c",
+  background: "#000000",
   yaw: -0.5,
   pitch: 0.3,
   zoom: 1.15,
