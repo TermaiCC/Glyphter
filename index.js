@@ -450,6 +450,7 @@ Object.assign(glyphter, {
   toSVG,
   to3D,
   toThree,
+  to3DVideoFile: (input, output, opts) => video.to3DVideoFile(input, output, opts),
   three,
   save,
   animationFrames,

@@ -283,6 +283,19 @@ export interface AudioTrack {
   ext?: string;
 }
 
+export interface ThreeVideoOptions extends VideoOptions {
+  size?: number;
+  yaw?: number;
+  pitch?: number;
+  zoom?: number;
+  orbit?: number;
+  orbitYaw?: number;
+  orbitPitch?: number;
+  orbitZoom?: number;
+  progress?: boolean;
+  onProgress?: (info: { current: number; total: number; percent: number; fps: number; elapsed: number }) => void;
+}
+
 export interface VideoOptions extends ConvertOptions {
   frames?: number;
   sampleFps?: number;
@@ -418,6 +431,7 @@ export declare const video: {
   toAsciiFrames(input: string | string[], opts?: VideoOptions): Promise<VideoData>;
   renderFrameToImage(frameText: string, opts?: SaveOptions): RawImage;
   toVideoFile(input: string, output: string, opts?: VideoOptions): Promise<string>;
+  to3DVideoFile(input: string, output: string, opts?: ThreeVideoOptions): Promise<string>;
   probe(file: string): Promise<VideoMeta>;
   extractAudio(input: string, output: string, opts?: VideoOptions): Promise<string>;
   attachAudio(input: string, opts?: VideoOptions): Promise<AudioTrack | null>;

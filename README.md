@@ -514,6 +514,12 @@ glyphter photo.jpg --3d -c 70 --dpr 1 --no-inline -o light.3d.html
 # video → scene that plays in the browser with its own audio
 glyphter clip.mp4 --3d -o clip.3d.html
 
+# image → 3D video MP4 with a slow orbit and a closer camera
+glyphter photo.jpg --3d-mp4 --3d-yaw 30 --3d-pitch 15 --3d-zoom 1.5 --3d-orbit 0.5 -o spin.mp4
+
+# video → 3D video MP4, one full spin with a zoom punch-in
+glyphter clip.mp4 --3d-mp4 --3d-orbit 1 --3d-orbit-zoom 0.4 --frames 120 -o clip-spin.mp4
+
 # video, tuned: fewer frames, richer charset
 glyphter clip.mp4 --3d --charset shades -c 90 --sample-fps 12 -o clip-hd.3d.html
 
@@ -538,6 +544,14 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | Option | Default | What it does |
 | --- | --- | --- |
 | `--3d`, `--three` | off | Build the interactive 3D HTML export |
+| `--3d-mp4` | off | Render the 3D scene to an MP4 video (needs puppeteer + Chrome) |
+| `--3d-yaw <deg>` | `0` | Starting horizontal camera angle in degrees for 3D video |
+| `--3d-pitch <deg>` | `0` | Starting vertical camera angle in degrees for 3D video |
+| `--3d-zoom <n>` | `1` | Camera zoom factor for 3D video, higher is closer |
+| `--3d-orbit <n>` | `0` | Full auto-rotation turns over the video (e.g. `1` = one full spin) |
+| `--3d-orbit-yaw <deg>` | `0` | Extra horizontal sweep in degrees across the video |
+| `--3d-orbit-pitch <deg>` | `0` | Extra vertical sweep in degrees across the video |
+| `--3d-orbit-zoom <n>` | `0` | Extra zoom-in factor across the video |
 | `--depth <n>` | `45` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
 | `--depth-mode <mode>` | `brightness` | Per-cell height: `flat`, `brightness`, `density`, `ripple`, `stairs` |
 | `--size <n>` | `1` | Glyph size inside its cell |

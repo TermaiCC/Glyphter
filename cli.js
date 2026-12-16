@@ -75,6 +75,17 @@ Opsi umum:
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
       --3d, --three       Render 3D interaktif (khusus keluaran .html, gambar & video)
+      --3d-mp4            Render scene 3D menjadi file video MP4 (butuh puppeteer)
+      --3d-yaw <n>        Sudut rotasi horizontal awal (derajat, default 0)
+      --3d-pitch <n>      Sudut rotasi vertikal awal (derajat, default 0)
+      --3d-zoom <n>       Faktor zoom kamera (default 1)
+      --3d-orbit <n>      Putar otomatis penuh (derajat per detik, default 0)
+      --3d-orbit-yaw <n>  Kecepatan rotasi horizontal per detik (default 0)
+      --3d-orbit-pitch <n> Kecepatan rotasi vertikal per detik (default 0)
+      --3d-orbit-zoom <n> Kecepatan zoom per detik (default 0)
+      --3d-size <n>       Resolusi video MP4 (default 720)
+      --3d-fps <n>        Frame rate video MP4 (default 30)
+      --3d-audio <path>   Sertakan audio eksternal ke MP4 (opsional)
       --depth <n>         Kedalaman relief glyph (default 45)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
       --size <n>          Ukuran karakter (default 1)
@@ -190,6 +201,7 @@ function parseArgs(argv) {
     "--plain": "plain",
     "--3d": "three",
     "--three": "three",
+    "--3d-mp4": "threeMp4",
     "--wireframe": "wireframe",
     "--lit": "lit",
     "--no-hud": "noHud",
@@ -297,6 +309,16 @@ function parseArgs(argv) {
     "--3d-brightness": "brightness3d",
     "--3d-contrast": "contrast3d",
     "--3d-saturate": "saturate3d",
+    "--3d-yaw": "yaw",
+    "--3d-pitch": "pitch",
+    "--3d-zoom": "zoom",
+    "--3d-orbit": "orbit",
+    "--3d-orbit-yaw": "orbitYaw",
+    "--3d-orbit-pitch": "orbitPitch",
+    "--3d-orbit-zoom": "orbitZoom",
+    "--3d-size": "size",
+    "--3d-fps": "sampleFps",
+    "--3d-audio": "audio",
     "--format": "format",
     "--opacity": "opacity",
     "--font-size": "fontSize",
@@ -334,6 +356,7 @@ function parseArgs(argv) {
     "rotateSpeed", "zoomSpeed", "panSpeed", "bloomStrength", "toneMappingExposure",
     "shadowOpacity", "bevel", "depthScale", "damping", "minZoom", "maxZoom",
     "wave", "float", "turntable", "fog", "brightness3d", "contrast3d", "saturate3d",
+    "orbit", "orbitYaw", "orbitPitch", "orbitZoom", "size", "sampleFps",
   ]);
 
   for (let i = 0; i < argv.length; i++) {
@@ -569,7 +592,12 @@ async function main() {
   if (opts.noAntialias) { opts.antialias = false; delete opts.noAntialias; }
   if (opts.bloomIntensity !== undefined && opts.bloomStrength === undefined) { opts.bloomStrength = opts.bloomIntensity; }
   delete opts.bloomIntensity;
-  if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
+  if (opts.threeMp4) {
+    opts.three = true;
+    if (!opts.out || !/\.(mp4|webm)$/i.test(opts.out)) {
+      opts.out = `${(opts.out || "out").replace(/\.[^./\\]+$/, "")}.mp4`;
+    }
+  } else if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
     opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
   }
 
@@ -585,22 +613,26 @@ async function main() {
       const data = await glyphter.convertVideo(input, opts);
       let out;
       if (wantsVideoFile) {
-        const isMp4 = /\.(mp4|webm)$/i.test(opts.out);
-        const silent = isMp4 && opts.audio !== false ? opts.out.replace(/(\.(mp4|webm))$/i, "-silent$1") : opts.out;
-        out = await glyphter.video.toVideoFile(input, silent, opts);
-        if (silent !== opts.out) {
-          const track = opts.out.replace(/(\.(mp4|webm))$/i, `-audio.${opts.audioFormat || "m4a"}`);
-          const audio = await glyphter.video.attachAudio(input, { audioFormat: opts.audioFormat || "m4a" });
-          if (audio) {
-            fs.writeFileSync(track, Buffer.from(audio.base64, "base64"));
-            await glyphter.video.muxAudio(silent, track, opts.out);
-            fs.unlinkSync(silent);
-            fs.unlinkSync(track);
-            out = opts.out;
-          } else {
-            fs.renameSync(silent, opts.out);
-            out = opts.out;
-            console.error(`ℹ Video sumber tidak punya audio, ${path.basename(opts.out)} ditulis tanpa suara.`);
+        if (opts.threeMp4) {
+          out = await glyphter.video.to3DVideoFile(input, opts.out, opts);
+        } else {
+          const isMp4 = /\.(mp4|webm)$/i.test(opts.out);
+          const silent = isMp4 && opts.audio !== false ? opts.out.replace(/(\.(mp4|webm))$/i, "-silent$1") : opts.out;
+          out = await glyphter.video.toVideoFile(input, silent, opts);
+          if (silent !== opts.out) {
+            const track = opts.out.replace(/(\.(mp4|webm))$/i, `-audio.${opts.audioFormat || "m4a"}`);
+            const audio = await glyphter.video.attachAudio(input, { audioFormat: opts.audioFormat || "m4a" });
+            if (audio) {
+              fs.writeFileSync(track, Buffer.from(audio.base64, "base64"));
+              await glyphter.video.muxAudio(silent, track, opts.out);
+              fs.unlinkSync(silent);
+              fs.unlinkSync(track);
+              out = opts.out;
+            } else {
+              fs.renameSync(silent, opts.out);
+              out = opts.out;
+              console.error(`ℹ Video sumber tidak punya audio, ${path.basename(opts.out)} ditulis tanpa suara.`);
+            }
           }
         }
       } else {
