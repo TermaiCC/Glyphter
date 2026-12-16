@@ -61,6 +61,8 @@ Opsi umum:
       --reveal <nama>     wipe | dissolve | slide (untuk gif/mp4)
       --fps <n>           FPS animasi
       --frames <n>        Jumlah frame video
+      --progress          Tampilkan progres pembuatan frame (default: ON untuk video)
+      --no-progress       Matikan progres pembuatan frame
       --title <teks>      Judul file html
       --bloom             Efek bloom (--bloom-intensity/radius/threshold)
       --grain             Film grain (--grain-intensity/size)
@@ -178,6 +180,8 @@ function parseArgs(argv) {
     "--no-serpentine": "noSerpentine",
     "--audio": "audio",
     "--no-audio": "noAudio",
+    "--progress": "progress",
+    "--no-progress": "noProgress",
     "--play": "play",
     "--print": "print",
     "--chat": "chat",
@@ -520,6 +524,10 @@ async function main() {
     delete opts.audio;
     opts.audio = false;
   }
+  if (opts.noProgress) {
+    delete opts.noProgress;
+    opts.progress = false;
+  }
   if (opts.noRotate) {
     delete opts.noRotate;
     opts.autoRotate = 0;
@@ -573,6 +581,7 @@ async function main() {
 
   if (wantsPlayer || wantsVideoFile) {
     try {
+      if (opts.progress === undefined && process.stderr && process.stderr.isTTY) opts.progress = true;
       const data = await glyphter.convertVideo(input, opts);
       let out;
       if (wantsVideoFile) {

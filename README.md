@@ -306,6 +306,7 @@ A mood is a named bundle of options. `print` inverts the image, uses a black for
 | `--frames <n>` | all | Frame count to extract, omit to keep every source frame (max 3000) |
 | `--sample-fps <n>` | 12 | Frames per second sampled from the source |
 | `--fps <n>` | 12 | Playback speed of the generated player |
+| `--progress` / `--no-progress` | **on** (video) | Live build progress bar with percent, frame count and frames-per-second. Off when stderr is not a TTY |
 | `--color <mode>` | `original` | Color mode for video too |
 | `--audio` | **on** | Audio ikut otomatis bila sumber punya audio |
 | `--no-audio` | — | Force silence |
@@ -937,6 +938,10 @@ const data = await glyphter.convertVideo("clip.mp4", {
   frames: 120,
   sampleFps: 10,
   colorMode: "original",
+  progress: true, // live build progress (percent + frames-per-second)
+  onProgress: ({ current, total, percent, fps }) => {
+    console.log(`frame ${current}/${total} · ${percent}% · ${fps.toFixed(1)} fps`);
+  },
 });
 
 glyphter.saveVideo(data, "play.js", {

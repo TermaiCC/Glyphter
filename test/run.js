@@ -455,6 +455,34 @@ test("video beraudio: audio ikut otomatis, bisa dimatikan", async () => {
   assert.ok(!fs.readFileSync(file, "utf8").includes("\"audio\":{"));
 });
 
+test("video progress: onProgress callback dan flag progress", async () => {
+  const dir = path.join(tmp, "prog");
+  fs.mkdirSync(dir, { recursive: true });
+  const clips = [];
+  for (let f = 0; f < 4; f++) {
+    const img = image.create(60, 30, [0, 0, 0, 255]);
+    for (let y = 6; y < 24; y++) for (let x = 2 + f * 8; x < 16 + f * 8; x++) {
+      const o = (y * 60 + x) * 4;
+      img.data[o] = 200;
+      img.data[o + 1] = 120;
+    }
+    image.savePNG(path.join(dir, `f${f}.png`), img);
+    clips.push(path.join(dir, `f${f}.png`));
+  }
+
+  const events = [];
+  const data = await glyphter.convertVideo(clips, {
+    cols: 20,
+    onProgress: (info) => events.push(info),
+  });
+  assert.ok(events.length >= 4, `onProgress harus dipanggil per frame, dapat ${events.length}`);
+  const last = events[events.length - 1];
+  assert.strictEqual(last.percent, 100, "persen terakhir harus 100");
+  assert.strictEqual(last.current, last.total, "current harus sama dengan total");
+  assert.ok(Number.isFinite(last.fps) && last.fps > 0, "fps harus angka positif");
+  assert.strictEqual(data.frames.length, 4, "frame tetap terproses semua");
+});
+
 test("semua jenis input gambar diterima", async () => {
   const file = path.join(tmp, "input.png");
   const bytes = fs.readFileSync(file);

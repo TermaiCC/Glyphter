@@ -293,6 +293,8 @@ export interface VideoOptions extends ConvertOptions {
   audioChannels?: number;
   cellWidth?: number;
   cellHeight?: number;
+  progress?: boolean;
+  onProgress?: (info: { current: number; total: number; percent: number; fps: number; elapsed: number }) => void;
 }
 
 export interface VideoData {

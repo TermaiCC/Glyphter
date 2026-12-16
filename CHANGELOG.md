@@ -1,3 +1,9 @@
+# 1.1.11
+
+### Added
+
+- Live build progress for video and frame-sequence conversion. The CLI shows a progress bar with percent, frame count and frames-per-second by default (off when stderr is not a TTY, disable with `--no-progress`). The module API accepts `progress: true` and an `onProgress` callback with `{ current, total, percent, fps, elapsed }`.
+
 # 1.1.10
 
 ### Changed
