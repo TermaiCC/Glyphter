@@ -73,7 +73,7 @@ Opsi umum:
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
       --3d, --three       Render 3D interaktif (khusus keluaran .html, gambar & video)
-      --depth <n>         Kedalaman ekstrusi glyph (default 1)
+      --depth <n>         Kedalaman relief glyph (default 10)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
       --size <n>          Ukuran karakter (default 1)
       --spacing <n>       Jarak antar sel (default 1)
@@ -99,18 +99,35 @@ Opsi umum:
       --turntable <n>     Putar objeknya (rad/detik)
       --wave <n>          Gelombang permukaan (0 = mati)
       --float <n>         Objek melayang naik-turun (0 = mati)
-      --damping <0..1>    Kehalusan gerak kamera (default 0.12)
+      --damping <0..1>    Kehalusan gerak kamera (default 0.08)
+      --rotate-speed <n>  Kecepatan seret putar (default 0.55, makin kecil makin jinak)
+      --zoom-speed <n>    Kecepatan zoom roda/pinch (default 0.8)
+      --pan-speed <n>     Kecepatan geser (default 0.8)
+      --bloom             Cahaya menyala (post-processing)
+      --bloom-strength <n> Kuat cahaya bloom (default 1.2)
+      --bloom-radius <n>  Radius sebar bloom (default 0.6)
+      --bloom-threshold <n> Ambang terang bloom (default 0.25)
+      --tone-mapping <m>  none | linear | reinhard | cineon | aces
+      --tone-exposure <n> Eksposur tone mapping (default 1)
+      --transparent       Latar transparan (tanpa warna scene)
+      --panel             Tampilkan panel kontrol di halaman (default: bersih tanpa panel)
+      --no-antialias      Matikan anti-aliasing tepi glyph
+      --shadow-map        Bayangan asli dari lampu (butuh --lit)
+      --shadow-opacity <n> Opasitas bayangan (default 0.35)
+      --bevel <n>         Kemiringan tepi glyph (default 0.5, 0 = rata)
+      --depth-style <m>   flat | layered | extreme (skala kedalaman cepat)
+      --depth-scale <n>   Pengali kedalaman tambahan
       --sharp             Pixel ratio penuh perangkat (paling tajam)
-      --dpr <n>           Batas pixel ratio (default 2)
+      --dpr <n>           Batas pixel ratio (0 = penuh perangkat, paling tajam)
       --3d-brightness <n> Terang warna 3D (default 1)
       --3d-contrast <n>   Kontras warna 3D (default 1)
       --3d-saturate <n>   Saturasi warna 3D (default 1)
       --stats             Tampilkan FPS di halaman
       --paused            Mulai dalam keadaan jeda (video)
       --no-pan            Matikan geser kanan-dua jari
-      --no-toolbar        Sembunyikan toolbar halaman
+      --toolbar           Tampilkan toolbar halaman (default: bersih tanpa toolbar)
       --no-controls       Matikan kontrol kamera
-      --no-hud            Sembunyikan info bawah
+      --hud               Tampilkan info bawah (default: bersih tanpa info)
       --no-inline         Muat three.js dari CDN (file lebih kecil)
       --play              Langsung putar di terminal setelah dibuat
       --print             Cetak hasil langsung ke terminal (teks polos)
@@ -181,6 +198,13 @@ function parseArgs(argv) {
     "--stats": "stats",
     "--no-toolbar": "noToolbar",
     "--no-pan": "noPan",
+    "--transparent": "transparent",
+    "--no-panel": "noPanel",
+    "--panel": "panel",
+    "--toolbar": "toolbar",
+    "--hud": "hud",
+    "--no-antialias": "noAntialias",
+    "--shadow-map": "shadowMap",
     "--paused": "paused",
     "--info": "info",
     "--help": "help",
@@ -253,6 +277,16 @@ function parseArgs(argv) {
     "--float": "float",
     "--turntable": "turntable",
     "--damping": "damping",
+    "--rotate-speed": "rotateSpeed",
+    "--zoom-speed": "zoomSpeed",
+    "--pan-speed": "panSpeed",
+    "--bloom-strength": "bloomStrength",
+    "--tone-mapping": "toneMapping",
+    "--tone-exposure": "toneMappingExposure",
+    "--shadow-opacity": "shadowOpacity",
+    "--bevel": "bevel",
+    "--depth-style": "depthStyle",
+    "--depth-scale": "depthScale",
     "--min-zoom": "minZoom",
     "--max-zoom": "maxZoom",
     "--3d-brightness": "brightness3d",
@@ -292,6 +326,9 @@ function parseArgs(argv) {
     "vignetteIntensity", "vignetteRadius", "chromaticOffset", "phosphorIntensity",
     "crtAmount", "quality", "cellAspect", "characterSize", "depth",
     "autoRotate", "pixelRatio", "fov", "yaw", "pitch", "zoom",
+    "rotateSpeed", "zoomSpeed", "panSpeed", "bloomStrength", "toneMappingExposure",
+    "shadowOpacity", "bevel", "depthScale", "damping", "minZoom", "maxZoom",
+    "wave", "float", "turntable", "fog", "brightness3d", "contrast3d", "saturate3d",
   ]);
 
   for (let i = 0; i < argv.length; i++) {
@@ -494,6 +531,7 @@ async function main() {
     delete opts.noInline;
     opts.inline = false;
   }
+  if (opts.hud) { opts.hud = true; }
   if (opts.noHud) {
     delete opts.noHud;
     opts.hud = false;
@@ -514,8 +552,14 @@ async function main() {
   if (opts.brightness3d !== undefined) { opts.brightness = opts.brightness3d; delete opts.brightness3d; }
   if (opts.contrast3d !== undefined) { opts.contrast = opts.contrast3d; delete opts.contrast3d; }
   if (opts.saturate3d !== undefined) { opts.saturate = opts.saturate3d; delete opts.saturate3d; }
+  if (opts.toolbar) { opts.toolbar = true; }
   if (opts.noToolbar) { opts.toolbar = false; delete opts.noToolbar; }
   if (opts.noPan) { opts.pan = false; delete opts.noPan; }
+  if (opts.panel) { opts.panel = true; }
+  if (opts.noPanel) { opts.panel = false; delete opts.noPanel; }
+  if (opts.noAntialias) { opts.antialias = false; delete opts.noAntialias; }
+  if (opts.bloomIntensity !== undefined && opts.bloomStrength === undefined) { opts.bloomStrength = opts.bloomIntensity; }
+  delete opts.bloomIntensity;
   if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
     opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
   }

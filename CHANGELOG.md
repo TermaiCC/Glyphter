@@ -1,3 +1,31 @@
+# 1.1.6
+
+The 3D scene now stands upright and rotates around its centre, with a calmer camera and a richer page.
+
+### Fixed
+
+- Image scenes were upside down and orbited around a corner. Glyph positions are now centred on the origin with the top row at the top, so orbiting, auto-rotate and reset all pivot on the middle of the picture.
+- Glyph shapes were mirrored vertically. Each character now renders the right way up.
+- Video scenes used a different depth scale than image scenes. Both now share the same `--depth` scaling.
+- The video decoder was called but never defined, which broke 3D video pages. It is now included.
+- Video frames were indexed as if they were nested arrays, so 3D video meshes were never created. Frame offsets are now computed correctly.
+- Video conversion silently capped at 200 frames. Without `--frames`, every source frame is now kept (up to 3000).
+
+### Added
+
+- `--bloom`, `--bloom-strength`, `--bloom-radius` and `--bloom-threshold` for a glowing post-processed look.
+- `--tone-mapping` (`none`, `linear`, `reinhard`, `cineon`, `aces`) with `--tone-exposure`.
+- `--shadow-map` with `--shadow-opacity` for real cast shadows, and `--bevel` for softened glyph edges.
+- `--transparent` for a clear background, `--no-antialias`, and `--depth-style` / `--depth-scale` quick depth controls.
+- `--panel`, `--toolbar` and `--hud` opt back into the on-page controls when you want them. Pages are clean by default.
+- `--rotate-speed`, `--zoom-speed` and `--pan-speed` so the camera can be made as gentle or as lively as you like. Defaults are calmer than before.
+
+### Changed
+
+- Default damping is softer (0.08) and default drag speed is gentler, so the scene no longer jumps away under your hand.
+- Relief is deeper by default: glyphs stay thin while their brightness pushes them far in Z, so the picture reads as a textured relief from the side instead of a flat sheet. A light bevel is on by default for softer edges.
+- Video ASCII mapping is lifted by default so dark clips use the full glyph ramp instead of collapsing to dots.
+
 # 1.1.5
 
 Same as 1.1.4, with the OrbitControls bundle actually included in the package.

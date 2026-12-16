@@ -233,6 +233,23 @@ export interface ThreeOptions {
   contrast?: number;
   saturate?: number;
   brightness?: number;
+  rotateSpeed?: number;
+  zoomSpeed?: number;
+  panSpeed?: number;
+  bloom?: boolean;
+  bloomStrength?: number;
+  bloomRadius?: number;
+  bloomThreshold?: number;
+  toneMapping?: "none" | "linear" | "reinhard" | "cineon" | "aces";
+  toneMappingExposure?: number;
+  transparent?: boolean;
+  panel?: boolean;
+  antialias?: boolean;
+  shadowMap?: boolean;
+  shadowOpacity?: number;
+  bevel?: number;
+  depthStyle?: "flat" | "layered" | "extreme";
+  depthScale?: number;
 }
 
 export interface SaveOptions extends ConvertOptions {

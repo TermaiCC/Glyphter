@@ -674,7 +674,9 @@ tests.push({
     assert.ok(html.includes('id="sound"'), "tombol suara tidak ada");
     assert.ok(/"rotate":0/.test(html), "rotasi default bukan nol");
     assert.ok(/"lit":false/.test(html), "mode lit default salah");
-    assert.ok(/"hud":true/.test(html), "hud default salah");
+    assert.ok(/"hud":false/.test(html), "hud default harus bersih");
+    assert.ok(!html.includes('id="hud"'), "markup hud harus absen secara default");
+    assert.ok(!html.includes('id="panel"'), "markup panel harus absen secara default");
   },
 });
 
@@ -728,7 +730,7 @@ tests.push({
     assert.ok(/"contrast":1.2/.test(html), "contrast salah");
     assert.ok(/"saturate":0.8/.test(html), "saturate salah");
     assert.ok(/"brightness":1.1/.test(html), "brightness salah");
-    assert.ok(/id="toolbar"/.test(html), "markup toolbar hilang");
+    assert.ok(!html.includes('id="toolbar"'), "markup toolbar harus absen saat toolbar mati");
     assert.ok(/id="fps"/.test(html), "markup fps hilang");
     assert.ok(/setOption: function/.test(html), "API setOption hilang");
     assert.ok(/snapshot: snapshot/.test(html), "API snapshot hilang");

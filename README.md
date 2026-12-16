@@ -303,7 +303,7 @@ A mood is a named bundle of options. `print` inverts the image, uses a black for
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `--frames <n>` | 200 | Frame count to extract |
+| `--frames <n>` | all | Frame count to extract, omit to keep every source frame (max 3000) |
 | `--sample-fps <n>` | 12 | Frames per second sampled from the source |
 | `--fps <n>` | 12 | Playback speed of the generated player |
 | `--color <mode>` | `original` | Color mode for video too |
@@ -490,16 +490,16 @@ add `--lit` if you want directional lighting instead. When a video carries audio
 glyphter photo.jpg --3d -o photo.3d.html
 
 # high relief: deeper extrusion, stepped depth, denser glyphs
-glyphter photo.jpg --3d --charset shades -c 100 --depth 1.8 --depth-mode stairs -o relief.3d.html
+glyphter photo.jpg --3d --charset shades -c 100 --depth 14 --depth-mode stairs -o relief.3d.html
 
 # flat plate look: everything at the same height, colour kept
-glyphter photo.jpg --3d --depth-mode flat --depth 0.6 -o plate.3d.html
+glyphter photo.jpg --3d --depth-mode flat --depth 2 -o plate.3d.html
 
 # monochrome neon wireframe, no interface clutter
-glyphter photo.jpg --3d --wireframe --flat-color "#7dd3fc" --background "#04070f" --no-hud -o wire.3d.html
+glyphter photo.jpg --3d --wireframe --flat-color "#7dd3fc" --background "#04070f" -o wire.3d.html
 
 # lit version with ambient + key + rim lights
-glyphter photo.jpg --3d --lit --depth 1.6 -o lit.3d.html
+glyphter photo.jpg --3d --lit --depth 12 -o lit.3d.html
 
 # fixed camera angle, no mouse control (good for embedding or filming)
 glyphter photo.jpg --3d --no-rotate --no-controls --yaw -0.5 --pitch 0.3 --fov 30 --zoom 1.2 -o fixed.3d.html
@@ -508,13 +508,13 @@ glyphter photo.jpg --3d --no-rotate --no-controls --yaw -0.5 --pitch 0.3 --fov 3
 glyphter photo.jpg --3d --rotate 0.5 --zoom 1.05 -o turntable.3d.html
 
 # heavy scene? trade quality for speed
-glyphter photo.jpg --3d -c 70 --pixel-ratio 1 --no-inline -o light.3d.html
+glyphter photo.jpg --3d -c 70 --dpr 1 --no-inline -o light.3d.html
 
 # video → scene that plays in the browser with its own audio
 glyphter clip.mp4 --3d -o clip.3d.html
 
 # video, tuned: fewer frames, richer charset
-glyphter clip.mp4 --3d --charset shades -c 90 --frames 120 --sample-fps 12 -o clip-hd.3d.html
+glyphter clip.mp4 --3d --charset shades -c 90 --sample-fps 12 -o clip-hd.3d.html
 
 # dressed-up scene: gradient sky, floor grid, soft shadow, depth fog, gentle wave
 glyphter photo.jpg --3d --charset shades -c 90 --bg-top "#0b1226" --bg-bottom "#02030a" --grid --shadow --fog 0.35 --wave 0.6 --stats --sharp -o dressed.3d.html
@@ -523,11 +523,11 @@ glyphter photo.jpg --3d --charset shades -c 90 --bg-top "#0b1226" --bg-bottom "#
 glyphter photo.jpg --3d --float 0.5 --turntable 0.4 --reveal 2.5 -o alive.3d.html
 
 # colour-graded and locked down: no pan, tight zoom range, no toolbar
-glyphter photo.jpg --3d --3d-brightness 1.15 --3d-contrast 1.2 --3d-saturate 0.7 --no-pan --min-zoom 0.6 --max-zoom 2 --no-toolbar -o graded.3d.html
+glyphter photo.jpg --3d --3d-brightness 1.15 --3d-contrast 1.2 --3d-saturate 0.7 --no-pan --min-zoom 0.6 --max-zoom 2 -o graded.3d.html
 
 # straight from a URL, image or video, no download step
 glyphter https://example.com/photo.jpg --3d -o remote.3d.html
-glyphter https://example.com/clip.mp4 --3d --frames 90 -o remote-clip.3d.html
+glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 ```
 
 `--3d` always writes `.html`, whatever extension you hand to `-o`.
@@ -537,7 +537,7 @@ glyphter https://example.com/clip.mp4 --3d --frames 90 -o remote-clip.3d.html
 | Option | Default | What it does |
 | --- | --- | --- |
 | `--3d`, `--three` | off | Build the interactive 3D HTML export |
-| `--depth <n>` | `1` | Extrusion depth multiplier |
+| `--depth <n>` | `10` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
 | `--depth-mode <mode>` | `brightness` | Per-cell height: `flat`, `brightness`, `density`, `ripple`, `stairs` |
 | `--size <n>` | `1` | Glyph size inside its cell |
 | `--spacing <n>` | `1` | Gap between cells |
@@ -549,10 +549,10 @@ glyphter https://example.com/clip.mp4 --3d --frames 90 -o remote-clip.3d.html
 | `--no-rotate` | — | Explicitly lock auto-rotation |
 | `--controls` / `--no-controls` | on | Enable or disable mouse orbit and zoom |
 | `--fov <deg>` | `45` | Camera field of view |
-| `--yaw <rad>` / `--pitch <rad>` | `0.35` / `0.22` | Starting camera angle |
+| `--yaw <rad>` / `--pitch <rad>` | `0` / `0` | Starting camera angle, `0` faces the picture straight on |
 | `--zoom <n>` | `1` | Starting zoom, higher is closer |
-| `--no-hud` | — | Hide the info strip |
-| `--pixel-ratio <n>`, `--dpr <n>` | `2` | Renderer pixel ratio, lower it on weak GPUs |
+| `--hud` / `--no-hud` | off | Show the info strip (pages are clean by default) |
+| `--pixel-ratio <n>`, `--dpr <n>` | `0` (full device) | Renderer pixel ratio cap, `0` means full device ratio for the sharpest edges |
 | `--no-inline` | — | Load three.js from a CDN instead of embedding it |
 | `--bg-top <color>` / `--bg-bottom <color>` | — | Gradient background, top to bottom |
 | `--fog <0..1>` | `0` | Depth fog, higher is thicker |
@@ -562,14 +562,33 @@ glyphter https://example.com/clip.mp4 --3d --frames 90 -o remote-clip.3d.html
 | `--float <n>` | `0` | Whole object drifts up and down |
 | `--turntable <n>` | `0` | Spins the object itself, not the camera |
 | `--reveal <sec>` | `0` | Glyphs grow in over this many seconds |
-| `--damping <0..1>` | `0.12` | How smoothly the camera settles after you let go |
+| `--damping <0..1>` | `0.08` | How smoothly the camera settles after you let go |
 | `--min-zoom <n>` / `--max-zoom <n>` | `0.35` / `4` | Zoom limits, relative to the fitted view |
-| `--sharp` | off | Render at the full device pixel ratio, crispest edges |
+| `--sharp` | off | Force the full device pixel ratio even when `--dpr` caps it |
 | `--3d-brightness <n>` / `--3d-contrast <n>` / `--3d-saturate <n>` | `1` | Colour grading for the scene |
 | `--stats` | off | Show the frame rate in the corner |
 | `--paused` | off | Start video scenes paused |
 | `--no-pan` | — | Disable right-drag / two-finger panning |
-| `--no-toolbar` | — | Hide the reset / wireframe / PNG / fullscreen buttons |
+| `--toolbar` / `--no-toolbar` | off | Show the reset / wireframe / PNG / fullscreen buttons (clean by default) |
+
+| `--rotate-speed <n>` | `0.55` | Drag orbit speed, lower is gentler |
+| `--zoom-speed <n>` | `0.8` | Wheel / pinch zoom speed |
+| `--pan-speed <n>` | `0.8` | Pan speed |
+| `--bloom` | off | Glowing post-process pass |
+| `--bloom-strength <n>` / `--bloom-radius <n>` / `--bloom-threshold <n>` | `1.2` / `0.6` / `0.25` | Bloom intensity, spread and brightness threshold |
+| `--tone-mapping <mode>` | `none` | `none`, `linear`, `reinhard`, `cineon` or `aces` filmic curve |
+| `--tone-exposure <n>` | `1` | Tone mapping exposure |
+| `--transparent` | off | Clear background, no scene colour |
+| `--panel` / `--no-panel` | off | Show the on-page control panel (clean by default) |
+| `--no-antialias` | — | Disable glyph edge anti-aliasing |
+| `--shadow-map` | off | Real cast shadows from the key light (needs `--lit`) |
+| `--shadow-opacity <n>` | `0.35` | Shadow catcher opacity |
+| `--bevel <n>` | `0.5` | Softened glyph edges, `0` is flat |
+| `--depth-style <mode>` | — | Quick relief presets: `flat`, `layered` (×1) or `extreme` (×3) |
+| `--depth-scale <n>` | `1` | Extra relief multiplier on top of `--depth` |
+| `--frames <n>` | all | Video frames to keep, omit for every source frame (max 3000) |
+| `--sample-fps <n>` | `12` | Video sampling rate for 3D scenes |
+| `--weight <0..1>` / `--mapping <n>` | `0.85` / `0.45` (video) | ASCII matching: brightness weight and lift for dark clips |
 
 ### Controls
 
@@ -642,7 +661,7 @@ glyphter.save(art, "photo.3d.html", { three: true });
 // tuned
 glyphter.save(art, "relief.3d.html", {
   three: true,
-  depth: 1.6,
+  depth: 12,
   depthMode: "stairs",
   lit: true,
   background: "#07070c",
@@ -668,8 +687,8 @@ const page = glyphter.three.htmlDocument(
 );
 
 // video: same options, and the audio track rides along
-const clip = await glyphter.convertVideo("clip.mp4", { cols: 90, frames: 120, sampleFps: 12 });
-glyphter.saveVideo(clip, "clip.3d.html", { three: true, depth: 1.4 });
+const clip = await glyphter.convertVideo("clip.mp4", { cols: 90, sampleFps: 12 });
+glyphter.saveVideo(clip, "clip.3d.html", { three: true, depth: 10 });
 ```
 
 Because the input layer accepts buffers, URLs and streams, nothing has to touch the disk
@@ -692,7 +711,8 @@ glyphter.save(fromBuffer, "buffer.3d.html", { three: true });
 - Flat shading is the default because it keeps every glyph legible; `--lit` adds depth
   cues but darkens the faces turned away from the light.
 - Large videos make large files: `--frames` and `--sample-fps` are the two dials that
-  matter most. A 90-frame scene at `-c 90` lands around 2 MB including audio.
+  matter most. Without `--frames`, every source frame is kept, so a 33-second clip at
+  12 fps and `-c 80` lands around 5 MB including audio.
 - Nothing is uploaded anywhere. The file is generated locally and opened locally.
 
 ## Library usage
