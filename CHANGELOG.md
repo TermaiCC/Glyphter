@@ -1,3 +1,11 @@
+# 1.1.7
+
+Colour grading no longer crushes dark sources to black.
+
+### Fixed
+
+- Brightness lift now runs before contrast, so dark clips keep their colour instead of clamping to zero. Use `--3d-brightness` above 1 for a stronger lift on dark sources.
+
 # 1.1.6
 
 The 3D scene now stands upright and rotates around its centre, with a calmer camera and a richer page.
