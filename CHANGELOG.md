@@ -1,3 +1,9 @@
+# 1.1.10
+
+### Changed
+
+- Default 3D depth raised to 45 so the relief reads thick from the side.
+
 # 1.1.9
 
 The 3D scene now rotates around the true centre of the relief, and the default depth is deeper.
@@ -9,7 +15,7 @@ The 3D scene now rotates around the true centre of the relief, and the default d
 
 ### Changed
 
-- Default 3D depth raised to 28 so the relief reads thick from the side.
+- Default 3D depth raised to 45 so the relief reads thick from the side.
 
 # 1.1.8
 

@@ -537,7 +537,7 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | Option | Default | What it does |
 | --- | --- | --- |
 | `--3d`, `--three` | off | Build the interactive 3D HTML export |
-| `--depth <n>` | `28` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
+| `--depth <n>` | `45` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
 | `--depth-mode <mode>` | `brightness` | Per-cell height: `flat`, `brightness`, `density`, `ripple`, `stairs` |
 | `--size <n>` | `1` | Glyph size inside its cell |
 | `--spacing <n>` | `0.85` | Gap between cells |

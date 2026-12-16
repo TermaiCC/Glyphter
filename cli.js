@@ -73,7 +73,7 @@ Opsi umum:
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
       --3d, --three       Render 3D interaktif (khusus keluaran .html, gambar & video)
-      --depth <n>         Kedalaman relief glyph (default 28)
+      --depth <n>         Kedalaman relief glyph (default 45)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
       --size <n>          Ukuran karakter (default 1)
       --cell-aspect <n>   Rasio sel vertikal, makin besar makin rapat (default 0.85)
