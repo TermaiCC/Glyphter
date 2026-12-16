@@ -53,7 +53,7 @@ Opsi umum:
       --quantize <n>      Reduksi level warna
       --cell-width <px>   Lebar sel render (default 8)
       --cell-height <px>  Tinggi sel render
-      --cell-aspect <n>   Rasio lebar/tinggi karakter (default 0.5)
+      --cell-aspect <n>   Rasio lebar/tinggi karakter (default 0.85)
       --serpentine        Arah bolak-balik pada error diffusion (default aktif)
       --no-serpentine     Matikan arah bolak-balik
       --pixel <px>        Ukuran piksel mode dither (default 8)
@@ -73,11 +73,12 @@ Opsi umum:
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
       --3d, --three       Render 3D interaktif (khusus keluaran .html, gambar & video)
-      --depth <n>         Kedalaman relief glyph (default 10)
+      --depth <n>         Kedalaman relief glyph (default 28)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
       --size <n>          Ukuran karakter (default 1)
-      --spacing <n>       Jarak antar sel (default 1)
-      --background <c>    Warna latar (default #07070c)
+      --cell-aspect <n>   Rasio sel vertikal, makin besar makin rapat (default 0.85)
+      --spacing <n>       Jarak antar sel (default 0.85)
+      --background <c>    Warna latar (default #000000)
       --bg-top <c>        Atas gradasi latar (bersama --bg-bottom)
       --bg-bottom <c>     Bawah gradasi latar
       --flat-color <c>    Satu warna untuk semua glyph
@@ -119,7 +120,7 @@ Opsi umum:
       --depth-scale <n>   Pengali kedalaman tambahan
       --sharp             Pixel ratio penuh perangkat (paling tajam)
       --dpr <n>           Batas pixel ratio (0 = penuh perangkat, paling tajam)
-      --3d-brightness <n> Terang warna 3D (default 1)
+      --3d-brightness <n> Terang warna 3D (default 1.12)
       --3d-contrast <n>   Kontras warna 3D (default 1)
       --3d-saturate <n>   Saturasi warna 3D (default 1)
       --stats             Tampilkan FPS di halaman
@@ -127,7 +128,7 @@ Opsi umum:
       --no-pan            Matikan geser kanan-dua jari
       --toolbar           Tampilkan toolbar halaman (default: bersih tanpa toolbar)
       --no-controls       Matikan kontrol kamera
-      --hud               Tampilkan info bawah (default: bersih tanpa info)
+      --hud               Info bawah: frame/glyph/fps (default: tampil)
       --no-inline         Muat three.js dari CDN (file lebih kecil)
       --play              Langsung putar di terminal setelah dibuat
       --print             Cetak hasil langsung ke terminal (teks polos)

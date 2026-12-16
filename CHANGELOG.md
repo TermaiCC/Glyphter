@@ -1,3 +1,25 @@
+# 1.1.9
+
+The 3D scene now rotates around the true centre of the relief, and the default depth is deeper.
+
+### Fixed
+
+- The orbit pivot was offset along Z by half the relief depth, so rotating felt like the scene swung around a point in front of it. Glyph depth is now centred on the bounding box, so orbit, auto-rotate and reset all turn around the middle of the picture.
+- Static image scenes and video scenes now share the same centred depth placement.
+
+### Changed
+
+- Default 3D depth raised to 28 so the relief reads thick from the side.
+
+# 1.1.8
+
+The info strip is back on by default, and the 3D defaults are deeper and brighter.
+
+### Changed
+
+- The bottom info strip (running frame counter, glyph count, fps, sound toggle) now shows by default. Use `--no-hud` to hide it. The control panel stays off by default.
+- Default 3D depth raised to 16 and brightness to 1.12, so relief reads deeper and dark sources stay visible.
+
 # 1.1.7
 
 Colour grading no longer crushes dark sources to black.

@@ -674,8 +674,8 @@ tests.push({
     assert.ok(html.includes('id="sound"'), "tombol suara tidak ada");
     assert.ok(/"rotate":0/.test(html), "rotasi default bukan nol");
     assert.ok(/"lit":false/.test(html), "mode lit default salah");
-    assert.ok(/"hud":false/.test(html), "hud default harus bersih");
-    assert.ok(!html.includes('id="hud"'), "markup hud harus absen secara default");
+    assert.ok(/"hud":true/.test(html), "hud default harus tampil");
+    assert.ok(html.includes('id="hud"'), "markup hud harus ada secara default");
     assert.ok(!html.includes('id="panel"'), "markup panel harus absen secara default");
   },
 });
@@ -771,7 +771,7 @@ tests.push({
     });
     const html = fs.readFileSync(file, "utf8");
     assert.ok(/"lit":true/.test(html), "lit tidak aktif");
-    assert.ok(/"hud":false/.test(html), "hud tidak mati");
+    assert.ok(/"hud":false/.test(html), "hud eksplisit mati harus dihormati");
     assert.ok(/"fov":30/.test(html), "fov salah");
     assert.ok(/"yaw":-0.5/.test(html), "yaw salah");
     assert.ok(/"pitch":0.3/.test(html), "pitch salah");

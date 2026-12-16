@@ -229,7 +229,7 @@ glyphter clip.mp4 -o play.js --play   # build, then play immediately
 | --- | --- | --- |
 | `-c, --cols <n>` | 100 (image), 100 (video) | Characters per row. Clamped to 1–1000 in the library, 20–240 in the bot integration |
 | `--rows <n>` | auto | Force row count. Auto keeps the source aspect ratio using a 1:2 character cell |
-| `--cell-aspect <n>` | 0.5 | Character width/height ratio used for the auto row count |
+| `--cell-aspect <n>` | 0.85 | Character width/height ratio used for the auto row count, higher is tighter vertically |
 
 ### ASCII shape matching
 
@@ -537,10 +537,10 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | Option | Default | What it does |
 | --- | --- | --- |
 | `--3d`, `--three` | off | Build the interactive 3D HTML export |
-| `--depth <n>` | `10` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
+| `--depth <n>` | `28` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
 | `--depth-mode <mode>` | `brightness` | Per-cell height: `flat`, `brightness`, `density`, `ripple`, `stairs` |
 | `--size <n>` | `1` | Glyph size inside its cell |
-| `--spacing <n>` | `1` | Gap between cells |
+| `--spacing <n>` | `0.85` | Gap between cells |
 | `--lit` | off | Directional lighting instead of flat shading |
 | `--wireframe` | off | Draw edges only |
 | `--flat-color <color>` | — | Force one colour for every glyph, disables per-cell colour |
@@ -551,7 +551,7 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--fov <deg>` | `45` | Camera field of view |
 | `--yaw <rad>` / `--pitch <rad>` | `0` / `0` | Starting camera angle, `0` faces the picture straight on |
 | `--zoom <n>` | `1` | Starting zoom, higher is closer |
-| `--hud` / `--no-hud` | off | Show the info strip (pages are clean by default) |
+| `--hud` / `--no-hud` | on | Info strip at the bottom: running frame counter, glyph count, fps and sound toggle. No control panel by default |
 | `--pixel-ratio <n>`, `--dpr <n>` | `0` (full device) | Renderer pixel ratio cap, `0` means full device ratio for the sharpest edges |
 | `--no-inline` | — | Load three.js from a CDN instead of embedding it |
 | `--bg-top <color>` / `--bg-bottom <color>` | — | Gradient background, top to bottom |
