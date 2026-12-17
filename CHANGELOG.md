@@ -1,3 +1,17 @@
+# 1.1.19
+
+### Fixed
+
+- `--invert` was accepted in the help text but rejected by the parser ("Opsi tidak dikenal") — the flag was registered under the wrong key.
+- `--controls` (positive form) was not registered; only `--no-controls` worked.
+- `--antialias` (positive form) was not registered; only `--no-antialias` worked.
+
+### Changed
+
+- CLI help now documents every registered option with its default: dither methods, dot shapes, effect sub-options (grain/scanlines/vignette/chromatic/phosphor/CRT), audio flags, runtime flags (`--quality`, `--start`, `--opacity`, `--font-size`), and all 3D camera/scene options.
+- README options tables expanded to match: image adjustments with ranges, video/animation flags, runtime flags, and the full 3D option list.
+- README "Plain text vs ANSI" now shows how to save colored output to a file (`.ansi`) and replay it with `cat`.
+
 # 1.1.18
 
 ### Changed

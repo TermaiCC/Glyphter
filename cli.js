@@ -57,23 +57,47 @@ Opsi umum:
       --serpentine        Arah bolak-balik pada error diffusion (default aktif)
       --no-serpentine     Matikan arah bolak-balik
       --pixel <px>        Ukuran piksel mode dither (default 8)
+      --method <nama>     Metode dither: bayer2 | bayer4 | bayer8 | bayer16 | bluenoise |
+                          halftone | crosshatch | engraving | stipple | threshold | fs |
+                          atkinson | cmyk (default bayer8)
+      --levels <n>        Jumlah level kuantisasi dither (default 2)
+      --intensity <n>     Kekuatan efek (untuk --edges)
+      --angle <deg>       Sudut pola halftone
+      --dot-size <px>     Ukuran titik halftone (default 8)
+      --dot-shape <nama>  Bentuk titik: circle | square | diamond | line (default circle)
       --anim <nama>       scramble | typewriter | rain | wave (default scramble)
       --reveal <nama>     wipe | dissolve | slide (untuk gif/mp4)
-      --fps <n>           FPS animasi
-      --frames <n>        Jumlah frame video
+      --fps <n>           FPS sampling video (default 12) & FPS animasi keluaran
+      --sample-fps <n>    Sama dengan --fps (alias)
+      --frames <n>        Jumlah frame video (default semua, maks 3000)
+      --quality <n>       Kualitas encode (0..100)
+      --start <n>         Mulai dari frame ke-n
+      --opacity <0..1>    Opasitas glyph render PNG (default 1)
+      --font-size <px>    Ukuran font render (default otomatis dari sel)
       --progress          Tampilkan progres pembuatan frame (default: ON untuk video)
       --no-progress       Matikan progres pembuatan frame
       --title <teks>      Judul file html
       --bloom             Efek bloom (--bloom-intensity/radius/threshold)
       --grain             Film grain (--grain-intensity/size)
+      --grain-intensity <n> Kekuatan grain (default 0.5)
+      --grain-size <n>    Ukuran butir grain (default 1)
       --scanlines         Garis CRT (--scanlines-opacity/spacing)
+      --scanlines-opacity <n> Opasitas garis CRT (default 0.15)
+      --scanlines-spacing <n> Jarak antar garis (default 3)
       --vignette          Vignette (--vignette-intensity/radius)
+      --vignette-intensity <n> Kekuatan vignette (default 0.5)
+      --vignette-radius <n> Radius vignette (default 1)
       --chromatic         Aberasi kromatik (--chromatic-offset)
+      --chromatic-offset <n> Geser saluran RGB (default 2)
       --phosphor          Tint fosfor (--phosphor-color/intensity)
+      --phosphor-color <c> Warna fosfor (default #33ff66)
+      --phosphor-intensity <n> Kekuatan tint fosfor (default 0.35)
       --crt               Lengkung CRT (--crt-amount)
+      --crt-amount <n>    Kekuatan lengkung CRT (default 0.5)
       --audio             Paksa sertakan audio video
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
+      --audio-bitrate <n> Bitrate audio (default 160k)
       --3d, --three       Render 3D interaktif (output .mp4/.webm otomatis jadi video 3D, default 90 kolom)
       --3d-mp4            Render scene 3D menjadi file video MP4 (butuh puppeteer)
       --3d-yaw <n>        Sudut rotasi horizontal awal (derajat, default 0)
@@ -141,15 +165,29 @@ Opsi umum:
       --no-pan            Matikan geser kanan-dua jari
       --toolbar           Tampilkan toolbar halaman (default: bersih tanpa toolbar)
       --no-controls       Matikan kontrol kamera
+      --controls          Aktifkan kontrol kamera (default aktif)
       --hud               Info bawah: frame/glyph/fps (default: tampil)
+      --no-hud            Matikan info bawah
       --no-inline         Muat three.js dari CDN (file lebih kecil)
+      --no-color          Cetak teks polos tanpa warna
+      --plain             Sama dengan --no-color
+      --no-ansi           Matikan warna ANSI saat cetak
+      --no-panel          Matikan panel kontrol
+      --no-toolbar        Matikan toolbar halaman
       --play              Langsung putar di terminal setelah dibuat
       --print             Cetak hasil langsung ke terminal (warna otomatis jika terminal truecolor)
       --stdout            Sama dengan --print
       --ansi              Paksa cetak dengan warna ANSI (butuh terminal truecolor)
       --chat              Blok monospace: charset seragam, lebar tetap
                           (default 44 kolom), dibungkus triple backtick
+      --pixel-ratio <n>   Sama dengan --dpr
+      --pixel <n>         Ukuran blok piksel (efek pixelate)
+      --edges <n>         Deteksi tepi (edge enhance)
+      --quantize <n>      Kuantisasi warna ke n level
+      --cell-width <px>   Lebar sel render PNG (default 8)
+      --cell-height <px>  Tinggi sel render PNG (default dari cell-aspect)
       --info              Tampilkan informasi engine
+      --help              Tampilkan bantuan ini
 
 Folder gambar → animasi:
   ${CLI} ./frames --frames 120 -c 90 -o play.sh
@@ -178,7 +216,7 @@ const HELP = buildHelp("glyphter");
 function parseArgs(argv) {
   const args = { _: [] };
   const flags = {
-    invert: "invert",
+    "--invert": "invert",
     "--stdout": "stdout",
     "--bloom": "bloom",
     "--grain": "grain",
@@ -208,6 +246,7 @@ function parseArgs(argv) {
     "--no-color": "plain",
     "--no-rotate": "noRotate",
     "--no-controls": "noControls",
+    "--controls": "controls",
     "--no-inline": "noInline",
     "--sharp": "sharp",
     "--grid": "grid",
@@ -221,6 +260,7 @@ function parseArgs(argv) {
     "--toolbar": "toolbar",
     "--hud": "hud",
     "--no-antialias": "noAntialias",
+    "--antialias": "antialias",
     "--shadow-map": "shadowMap",
     "--paused": "paused",
     "--info": "info",
@@ -558,6 +598,9 @@ async function main() {
   if (opts.noControls) {
     delete opts.noControls;
     opts.controls = false;
+  }
+  if (opts.controls !== undefined) {
+    opts.controls = opts.controls !== false && opts.controls !== "false";
   }
   if (opts.noInline) {
     delete opts.noInline;

@@ -159,6 +159,14 @@ glyphter photo.jpg -c 120 -o art.txt              # file output is plain text to
 glyphter photo.jpg -c 120 -o art.ansi             # file output with ANSI escapes
 ```
 
+To save colored output to a file and replay it later, use `.ansi` and `cat` it:
+
+```bash
+glyphter photo.jpg -c 120 -o art.ansi
+cat art.ansi                                      # replays with full color
+node -e "console.log(require('fs').readFileSync('art.ansi','utf8'))"
+```
+
 The same rule applies in the library: `toText()` never emits escapes, `toAnsi()` always does. In `mono` color mode both produce identical output, because there is nothing to color.
 
 ```js
@@ -227,9 +235,11 @@ glyphter clip.mp4 -o play.js --play   # build, then play immediately
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `-c, --cols <n>` | 100 (image), 100 (video) | Characters per row. Clamped to 1–1000 in the library, 20–240 in the bot integration |
-| `--rows <n>` | auto | Force row count. Auto keeps the source aspect ratio using a 1:2 character cell |
+| `-c, --cols <n>` | 100 (image), 100 (video), 90 (`--3d`) | Characters per row. Clamped to 1–1000 in the library, 20–240 in the bot integration |
+| `--rows <n>` | auto | Force row count. Auto keeps the source aspect ratio using the cell aspect |
 | `--cell-aspect <n>` | 0.5 | Character width/height ratio used for the auto row count, higher is tighter vertically |
+| `--cell-width <px>` | 8 | Rendered cell width for PNG/SVG/GIF/MP4 |
+| `--cell-height <px>` | cell-width / cell-aspect | Rendered cell height |
 
 ### ASCII shape matching
 
@@ -267,17 +277,19 @@ glyphter clip.mp4 -o play.js --play   # build, then play immediately
 
 ### Image adjustments
 
-| Option | Description |
-| --- | --- |
-| `--brightness <n>` | -100 to 100 |
-| `--contrast <n>` | -100 to 100 |
-| `--gamma <n>` | Gamma correction |
-| `--saturation <n>` | -100 to 100 |
-| `--hue <deg>` | Hue rotation |
-| `--blur <px>` | Box blur before conversion |
-| `--sharpen <n>` | Unsharp mask amount |
-| `--edges <n>` | Sobel edge enhancement |
-| `--quantize <n>` | Reduce color levels |
+| Option | Range | Description |
+| --- | --- | --- |
+| `--brightness <n>` | -100 to 100 | Lift or darken the source before conversion |
+| `--contrast <n>` | -100 to 100 | Expand or compress tonal range |
+| `--gamma <n>` | > 0 | Gamma correction, `< 1` brightens shadows |
+| `--saturation <n>` | -100 to 100 | Colour intensity, `0` = grayscale |
+| `--hue <deg>` | 0–360 | Hue rotation |
+| `--blur <px>` | ≥ 0 | Box blur before conversion, smooths noise |
+| `--sharpen <n>` | ≥ 0 | Unsharp mask amount, e.g. `--sharpen 2` |
+| `--edges <n>` | ≥ 0 | Sobel edge enhancement, e.g. `--edges 1.5` |
+| `--quantize <n>` | ≥ 2 | Reduce colour levels to n steps per channel |
+| `--invert` | flag | Flip brightness (dark ↔ light) |
+| `--pixel <px>` | ≥ 1 | Pixelate: average each n×n block into one colour |
 
 ### Post-processing
 
@@ -305,28 +317,34 @@ A mood is a named bundle of options. `print` inverts the image, uses a black for
 | --- | --- | --- |
 | `--frames <n>` | all | Frame count to extract, omit to keep every source frame (max 3000) |
 | `--sample-fps <n>` | 12 | Frames per second sampled from the source |
-| `--fps <n>` | 12 | Playback speed of the generated player |
+| `--fps <n>` | 12 | Sampling and playback speed. `--fps 30` samples 30 source frames per second |
 | `--progress` / `--no-progress` | **on** (video) | Live build progress bar with percent, frame count and frames-per-second. Off when stderr is not a TTY |
 | `--color <mode>` | `original` | Color mode for video too |
 | `--audio` | **on** | Audio ikut otomatis bila sumber punya audio |
-| `--no-audio` | — | Force silence |
 | `--no-audio` | — | Force audio off |
 | `--audio-format <f>` | `mp3` | `mp3`, `m4a`, `ogg` |
 | `--audio-bitrate <b>` | `128k` | Audio bitrate |
 | `--anim <name>` | `scramble` | Image animation: `scramble`, `typewriter`, `rain`, `wave` |
 | `--reveal <name>` | `wipe` | Video reveal: `wipe`, `dissolve`, `slide` |
 | `--cell-width <px>` | 8 | Rendered cell width for PNG/SVG/GIF/MP4 |
-| `--cell-height <px>` | cell-width × 2 | Rendered cell height |
+| `--cell-height <px>` | cell-width / cell-aspect | Rendered cell height |
 | `--pixel <px>` | 8 | Pixel size for dither image output |
 
 ### Runtime
 
 | Option | Description |
 | --- | --- |
-| `--print`, `--stdout` | Print the result to stdout as **plain text** |
-| `--ansi` | Print with 24-bit ANSI color instead of plain text |
+| `--print`, `--stdout` | Print the result to stdout. Colors follow the color mode automatically on truecolor terminals (`COLORTERM` set) with `--color original`; plain text when piped |
+| `--ansi` | Force 24-bit ANSI color output, even when piped |
+| `--no-ansi` | Suppress ANSI colors when printing |
+| `--no-color`, `--plain` | Alias: force plain text output |
+| `--chat` | Uniform monospace block: fixed charset, 44 columns default, wrapped in triple backticks |
 | `--play` | Play the generated player right after building it |
 | `--title <text>` | Title used inside the HTML player |
+| `--quality <n>` | Encode quality (0–100) |
+| `--start <n>` | Start extracting from frame n |
+| `--opacity <0..1>` | Glyph opacity for PNG rendering (default 1) |
+| `--font-size <px>` | Font size for rendered output (default: derived from cell) |
 | `--info` | Show charsets, palettes, methods, and the resolved font |
 | `--help` | Full help text |
 
@@ -543,8 +561,9 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `--3d`, `--three` | off | Build the interactive 3D HTML export |
-| `--3d-mp4` | off | Render the 3D scene to an MP4 video (needs puppeteer + Chrome) |
+| `--3d`, `--three` | off | Build the interactive 3D HTML export. Defaults to 90 columns when `-c` is not given |
+| `--3d-mp4` | off | Render the 3D scene to an MP4 video (needs puppeteer + Chrome; falls back to system Chrome) |
+| `--3d-size <n>` | `640` | 3D video resolution (square base, height follows the grid aspect) |
 | `--3d-yaw <deg>` | `0` | Starting horizontal camera angle in degrees for 3D video |
 | `--3d-pitch <deg>` | `0` | Starting vertical camera angle in degrees for 3D video |
 | `--3d-zoom <n>` | `1` | Camera zoom factor for 3D video, higher is closer |
@@ -554,8 +573,11 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--3d-orbit-zoom <n>` | `0` | Extra zoom-in factor across the video |
 | `--depth <n>` | `20` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
 | `--depth-mode <mode>` | `brightness` | Per-cell height: `flat`, `brightness`, `density`, `ripple`, `stairs` |
+| `--depth-style <style>` | — | Quick depth scale: `flat`, `layered`, `extreme` |
+| `--depth-scale <n>` | — | Extra depth multiplier |
 | `--size <n>` | `1` | Glyph size inside its cell |
 | `--spacing <n>` | `0.85` | Gap between cells |
+| `--bevel <n>` | `0.5` | Edge bevel amount, `0` = flat edges |
 | `--lit` | off | Directional lighting instead of flat shading |
 | `--glow` | off | Point light in front of the scene for a soft glow |
 | `--wireframe` | off | Draw edges only |
@@ -567,9 +589,19 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--fov <deg>` | `45` | Camera field of view |
 | `--yaw <rad>` / `--pitch <rad>` | `0` / `0` | Starting camera angle, `0` faces the picture straight on |
 | `--zoom <n>` | `1` | Starting zoom, higher is closer |
+| `--3d-brightness <n>` | `1.2` | Scene colour lift (higher is brighter) |
+| `--3d-contrast <n>` | `1` | Scene contrast |
+| `--3d-saturate <n>` | `1` | Scene saturation |
 | `--hud` / `--no-hud` | on | Info strip at the bottom: running frame counter, glyph count, fps and sound toggle. No control panel by default |
+| `--panel` / `--no-panel` | off | Live control panel (sliders for depth, spacing, brightness, …) |
 | `--pixel-ratio <n>`, `--dpr <n>` | `0` (full device) | Renderer pixel ratio cap, `0` means full device ratio for the sharpest edges |
 | `--no-inline` | — | Load three.js from a CDN instead of embedding it |
+| `--tone-mapping <m>` | `none` | `none`, `linear`, `reinhard`, `cineon`, `aces` |
+| `--tone-exposure <n>` | `1` | Tone mapping exposure |
+| `--transparent` | off | Transparent background (no scene colour) |
+| `--antialias` / `--no-antialias` | on | Glyph edge anti-aliasing |
+| `--shadow-map` | off | Real shadows from lights (needs `--lit`) |
+| `--shadow-opacity <n>` | `0.35` | Contact shadow opacity |
 | `--bg-top <color>` / `--bg-bottom <color>` | — | Gradient background, top to bottom |
 | `--fog <0..1>` | `0` | Depth fog, higher is thicker |
 | `--grid` / `--grid-color <color>` | off / `#3a4152` | Floor grid under the scene |
@@ -581,12 +613,10 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--damping <0..1>` | `0.08` | How smoothly the camera settles after you let go |
 | `--min-zoom <n>` / `--max-zoom <n>` | `0.35` / `4` | Zoom limits, relative to the fitted view |
 | `--sharp` | off | Force the full device pixel ratio even when `--dpr` caps it |
-| `--3d-brightness <n>` / `--3d-contrast <n>` / `--3d-saturate <n>` | `1` | Colour grading for the scene |
 | `--stats` | off | Show the frame rate in the corner |
 | `--paused` | off | Start video scenes paused |
 | `--no-pan` | — | Disable right-drag / two-finger panning |
 | `--toolbar` / `--no-toolbar` | off | Show the reset / wireframe / PNG / fullscreen buttons (clean by default) |
-
 | `--rotate-speed <n>` | `0.55` | Drag orbit speed, lower is gentler |
 | `--zoom-speed <n>` | `0.8` | Wheel / pinch zoom speed |
 | `--pan-speed <n>` | `0.8` | Pan speed |

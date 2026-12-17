@@ -335,8 +335,9 @@ async function convertAsync(input, options = {}) {
 }
 
 async function convertVideo(input, options = {}) {
-  const opts = normalizeOptions(Object.assign({ cols: 100, sampleFps: 12 }, options));
+  const opts = normalizeOptions(Object.assign({ cols: 100 }, options));
   if (opts.cols === undefined) opts.cols = 100;
+  if (opts.sampleFps === undefined && opts.fps === undefined) opts.sampleFps = 12;
   const source = await video.materializeInput(input, opts);
 
   try {
