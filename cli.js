@@ -86,7 +86,7 @@ Opsi umum:
       --3d-size <n>       Resolusi video MP4 (default 720)
       --3d-fps <n>        Frame rate video MP4 (default 30)
       --3d-audio <path>   Sertakan audio eksternal ke MP4 (opsional)
-      --depth <n>         Kedalaman relief glyph (default 45)
+      --depth <n>         Kedalaman relief glyph (default 22)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
       --size <n>          Ukuran karakter (default 1)
       --cell-aspect <n>   Rasio sel vertikal, makin besar makin rapat (default 0.85)
@@ -597,6 +597,8 @@ async function main() {
     if (!opts.out || !/\.(mp4|webm)$/i.test(opts.out)) {
       opts.out = `${(opts.out || "out").replace(/\.[^./\\]+$/, "")}.mp4`;
     }
+  } else if (opts.three && /\.(mp4|webm)$/i.test(opts.out)) {
+    opts.threeMp4 = true;
   } else if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
     opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
   }
@@ -618,7 +620,7 @@ async function main() {
         } else {
           const isMp4 = /\.(mp4|webm)$/i.test(opts.out);
           const silent = isMp4 && opts.audio !== false ? opts.out.replace(/(\.(mp4|webm))$/i, "-silent$1") : opts.out;
-          out = await glyphter.video.toVideoFile(input, silent, opts);
+          out = await glyphter.video.toVideoFile(input, silent, opts, data);
           if (silent !== opts.out) {
             const track = opts.out.replace(/(\.(mp4|webm))$/i, `-audio.${opts.audioFormat || "m4a"}`);
             const audio = await glyphter.video.attachAudio(input, { audioFormat: opts.audioFormat || "m4a" });

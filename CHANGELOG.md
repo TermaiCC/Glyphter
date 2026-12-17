@@ -1,19 +1,20 @@
-# 1.1.12
+# 1.1.14
 
-3D scenes can now be rendered straight to an MP4 video with a moving camera.
-
-### Added
-
-- `--3d-mp4` renders the interactive 3D scene to an MP4/WebM video (needs puppeteer + Chrome). Works for images and videos, and accepts `--3d-yaw`, `--3d-pitch`, `--3d-zoom`, `--3d-orbit`, `--3d-orbit-yaw`, `--3d-orbit-pitch` and `--3d-orbit-zoom` to drive the camera across the clip.
-- `glyphter.to3DVideoFile(input, output, opts)` in the library API, with the same camera options plus `size`, `frames`, `progress` and `onProgress`.
+Bugfixes untuk rasio output dan encoder video.
 
 ### Fixed
 
-- 3D video camera angles are now interpreted in degrees (matching the CLI help) instead of radians, so `--3d-yaw 30` actually turns 30°.
-- The 3D video camera distance is now derived from the fitted view and the zoom factor, so `--3d-zoom` behaves like the HTML export (higher = closer) instead of placing the camera inside the relief.
-- Static images now render a full-length 3D video (default 60 frames) instead of a single-frame clip.
+- **Video output ratio**: video/GIF output now matches the input aspect ratio. The frame renderer used a 1:2 cell ratio while the grid is computed with `cellAspect` 0.85, which stretched videos to twice their proper height. Cell height is now derived from `cellAspect`, consistent with PNG export.
+- **MP4/WebM encoding failure**: libx264 with `yuv420p` requires even dimensions, and the corrected cell height can produce odd heights (e.g. 1017), which made ffmpeg fail with "Nothing was written into output file". Frames are now scaled to even dimensions during encoding.
+- **Double generate**: `toVideoFile` accepts prebuilt frame data from `convertVideo`, so the CLI no longer analyses the video twice (the duplicated progress bar).
+- **`--3d` with `.mp4` output**: `glyphter input.mp4 --3d -o out.mp4` now renders a 3D MP4 video instead of silently rewriting the extension to `.html`. Use `--3d-mp4` or just give the output an `.mp4`/`.webm` extension.
+- `renderColorFrame` is now exported from the video module.
 
-# 1.1.11
+### Changed
+
+- Default 3D relief depth reduced from 45 to 22 for a more subtle extrusion.
+
+# 1.1.13
 
 ### Added
 

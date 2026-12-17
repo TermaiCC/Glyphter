@@ -537,7 +537,7 @@ glyphter https://example.com/photo.jpg --3d -o remote.3d.html
 glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 ```
 
-`--3d` always writes `.html`, whatever extension you hand to `-o`.
+`--3d` writes `.html` by default. Hand `-o` an `.mp4` or `.webm` file (or pass `--3d-mp4`) and the scene is rendered to a real video file instead, driven by `--3d-yaw`, `--3d-pitch`, `--3d-zoom` and the `--3d-orbit-*` options.
 
 ### Options
 
@@ -552,7 +552,7 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--3d-orbit-yaw <deg>` | `0` | Extra horizontal sweep in degrees across the video |
 | `--3d-orbit-pitch <deg>` | `0` | Extra vertical sweep in degrees across the video |
 | `--3d-orbit-zoom <n>` | `0` | Extra zoom-in factor across the video |
-| `--depth <n>` | `45` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
+| `--depth <n>` | `22` | Relief depth: how far brightness pushes glyphs in Z (thin glyphs, deep relief) |
 | `--depth-mode <mode>` | `brightness` | Per-cell height: `flat`, `brightness`, `density`, `ripple`, `stairs` |
 | `--size <n>` | `1` | Glyph size inside its cell |
 | `--spacing <n>` | `0.85` | Gap between cells |
