@@ -1,3 +1,10 @@
+# 1.1.18
+
+### Changed
+
+- Default 3D brightness lowered to 1.2 (1.35 was too hot).
+- `--3d` / `--3d-mp4` defaults to 90 columns when `-c` is not given.
+
 # 1.1.17
 
 ### Changed

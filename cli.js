@@ -74,7 +74,7 @@ Opsi umum:
       --audio             Paksa sertakan audio video
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
-      --3d, --three       Render 3D interaktif (output .mp4/.webm otomatis jadi video 3D, default 70 kolom)
+      --3d, --three       Render 3D interaktif (output .mp4/.webm otomatis jadi video 3D, default 90 kolom)
       --3d-mp4            Render scene 3D menjadi file video MP4 (butuh puppeteer)
       --3d-yaw <n>        Sudut rotasi horizontal awal (derajat, default 0)
       --3d-pitch <n>      Sudut rotasi vertikal awal (derajat, default 0)
@@ -133,7 +133,7 @@ Opsi umum:
       --depth-scale <n>   Pengali kedalaman tambahan
       --sharp             Pixel ratio penuh perangkat (paling tajam)
       --dpr <n>           Batas pixel ratio (0 = penuh perangkat, paling tajam)
-      --3d-brightness <n> Terang warna 3D (default 1.35)
+      --3d-brightness <n> Terang warna 3D (default 1.2)
       --3d-contrast <n>   Kontras warna 3D (default 1)
       --3d-saturate <n>   Saturasi warna 3D (default 1)
       --stats             Tampilkan FPS di halaman
@@ -594,13 +594,13 @@ async function main() {
   delete opts.bloomIntensity;
   if (opts.threeMp4) {
     opts.three = true;
-    if (opts.cols === undefined) opts.cols = 70;
+    if (opts.cols === undefined) opts.cols = 90;
     if (!opts.out || !/\.(mp4|webm)$/i.test(opts.out)) {
       opts.out = `${(opts.out || "out").replace(/\.[^./\\]+$/, "")}.mp4`;
     }
   } else if (opts.three && /\.(mp4|webm)$/i.test(opts.out)) {
     opts.threeMp4 = true;
-    if (opts.cols === undefined) opts.cols = 70;
+    if (opts.cols === undefined) opts.cols = 90;
   } else if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
     opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
   }
