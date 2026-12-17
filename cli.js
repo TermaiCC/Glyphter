@@ -53,7 +53,7 @@ Opsi umum:
       --quantize <n>      Reduksi level warna
       --cell-width <px>   Lebar sel render (default 8)
       --cell-height <px>  Tinggi sel render
-      --cell-aspect <n>   Rasio lebar/tinggi karakter (default 0.85)
+      --cell-aspect <n>   Rasio lebar/tinggi karakter (default 0.5)
       --serpentine        Arah bolak-balik pada error diffusion (default aktif)
       --no-serpentine     Matikan arah bolak-balik
       --pixel <px>        Ukuran piksel mode dither (default 8)
@@ -89,7 +89,7 @@ Opsi umum:
       --depth <n>         Kedalaman relief glyph (default 22)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
       --size <n>          Ukuran karakter (default 1)
-      --cell-aspect <n>   Rasio sel vertikal, makin besar makin rapat (default 0.85)
+      --cell-aspect <n>   Rasio sel vertikal, makin besar makin rapat (default 0.5)
       --spacing <n>       Jarak antar sel (default 0.85)
       --background <c>    Warna latar (default #000000)
       --bg-top <c>        Atas gradasi latar (bersama --bg-bottom)

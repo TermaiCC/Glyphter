@@ -1,3 +1,9 @@
+# 1.1.15
+
+### Changed
+
+- Default `cellAspect` restored to `0.5` (the value used up to 1.1.5). Terminal, text and video output are proportional to the input again — 1.1.10/1.1.11 shipped `0.85`, which made text and terminal output stretch vertically. Pass `--cell-aspect` to override.
+
 # 1.1.14
 
 Bugfixes untuk rasio output dan encoder video.

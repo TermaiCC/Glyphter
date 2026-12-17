@@ -229,7 +229,7 @@ glyphter clip.mp4 -o play.js --play   # build, then play immediately
 | --- | --- | --- |
 | `-c, --cols <n>` | 100 (image), 100 (video) | Characters per row. Clamped to 1–1000 in the library, 20–240 in the bot integration |
 | `--rows <n>` | auto | Force row count. Auto keeps the source aspect ratio using a 1:2 character cell |
-| `--cell-aspect <n>` | 0.85 | Character width/height ratio used for the auto row count, higher is tighter vertically |
+| `--cell-aspect <n>` | 0.5 | Character width/height ratio used for the auto row count, higher is tighter vertically |
 
 ### ASCII shape matching
 

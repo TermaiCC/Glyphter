@@ -68,7 +68,7 @@ function applyMood(opts) {
 }
 
 function prepare(img, opts) {
-  const aspect = opts.cellAspect === undefined ? 0.85 : opts.cellAspect;
+  const aspect = opts.cellAspect === undefined ? 0.5 : opts.cellAspect;
   const cols = Math.max(1, Math.round(opts.cols || 100));
   const rows = Math.max(1, Math.round(opts.rows || cols * (img.height / img.width) * aspect));
 
@@ -161,7 +161,7 @@ function toAnsi(result, opts = {}) {
 
 function toImage(result, opts = {}) {
   const cellWidth = Math.max(2, Math.round(opts.cellWidth || 8));
-  const cellHeight = Math.max(2, Math.round(opts.cellHeight || cellWidth * (opts.cellAspect === undefined ? 1 / 0.85 : 1 / opts.cellAspect)));
+  const cellHeight = Math.max(2, Math.round(opts.cellHeight || cellWidth * (opts.cellAspect === undefined ? 1 / 0.5 : 1 / opts.cellAspect)));
 
   let img;
   if (result.mode === "dither") {
