@@ -149,11 +149,11 @@ Options accept both short and long form. Output format is decided by the file ex
 
 ### Plain text vs ANSI
 
-Anything written to a `.txt` file, or printed with `--print` / `--stdout`, is **pure characters with no escape codes**. Color is opt-in:
+Anything written to a `.txt` file is **pure characters with no escape codes**. When printing with `--print` / `--stdout`, colors follow the color mode automatically: a truecolor terminal (`COLORTERM` set) with `--color original` prints 24-bit ANSI, while mono/none or a piped output stays plain:
 
 ```bash
-glyphter photo.jpg -c 120 --print                 # plain text, safe to pipe or copy
-glyphter photo.jpg -c 120 --print --ansi          # 24-bit ANSI, for a truecolor terminal
+glyphter photo.jpg -c 120 --print                 # colors on truecolor terminals, plain when piped
+glyphter photo.jpg -c 120 --print --ansi          # force 24-bit ANSI, even when piped
 glyphter photo.jpg -c 120 --color mono --print    # plain text, single-color glyphs
 glyphter photo.jpg -c 120 -o art.txt              # file output is plain text too
 glyphter photo.jpg -c 120 -o art.ansi             # file output with ANSI escapes

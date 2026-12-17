@@ -1,3 +1,9 @@
+# 1.1.16
+
+### Fixed
+
+- `--print` now prints ANSI colors automatically when the terminal supports truecolor (COLORTERM set) and the color mode is not mono/none. Previously `--print` always stripped colors even with `--color original`, so output looked plain white. `--ansi` still forces colors on, and piping to a file still writes plain text.
+
 # 1.1.15
 
 ### Changed

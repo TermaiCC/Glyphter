@@ -144,9 +144,9 @@ Opsi umum:
       --hud               Info bawah: frame/glyph/fps (default: tampil)
       --no-inline         Muat three.js dari CDN (file lebih kecil)
       --play              Langsung putar di terminal setelah dibuat
-      --print             Cetak hasil langsung ke terminal (teks polos)
+      --print             Cetak hasil langsung ke terminal (warna otomatis jika terminal truecolor)
       --stdout            Sama dengan --print
-      --ansi              Cetak dengan warna ANSI (butuh terminal truecolor)
+      --ansi              Paksa cetak dengan warna ANSI (butuh terminal truecolor)
       --chat              Blok monospace: charset seragam, lebar tetap
                           (default 44 kolom), dibungkus triple backtick
       --info              Tampilkan informasi engine
@@ -661,7 +661,9 @@ async function main() {
     const elapsed = Date.now() - started;
 
     if (args.stdout || args.print || args.ansi) {
-      const plain = args.ansi !== true;
+      const colorMode = (opts.colorMode || "original").toLowerCase();
+      const wantsColor = args.ansi === true || (colorMode !== "mono" && colorMode !== "none" && process.stdout && process.stdout.isTTY && process.env.COLORTERM);
+      const plain = !wantsColor;
       const output = plain ? glyphter.toText(result, opts) : glyphter.toAnsi(result, opts);
       process.stdout.write(output + "\n");
     }
