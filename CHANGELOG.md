@@ -1,3 +1,16 @@
+# 1.1.17
+
+### Changed
+
+- Default 3D relief depth raised to 20 and default 3D brightness raised to 1.35 for a punchier relief.
+- `--3d` / `--3d-mp4` defaults to 70 columns when `-c` is not given.
+- 3D video output now matches the grid aspect ratio instead of forcing a square canvas.
+
+### Fixed
+
+- `to3DVideoFile` accepts prebuilt frame data, so `--3d` video export no longer analyses the video twice (the duplicated progress bar).
+- 3D video export now falls back to system Chrome (`/usr/bin/google-chrome`, chromium) when the bundled puppeteer browser is missing, instead of failing with a misleading install hint.
+
 # 1.1.16
 
 ### Fixed

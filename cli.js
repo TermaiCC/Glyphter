@@ -74,7 +74,7 @@ Opsi umum:
       --audio             Paksa sertakan audio video
       --no-audio          Matikan audio (default: otomatis ikut bila sumber punya audio)
       --audio-format <f>  mp3 | m4a | ogg (default mp3)
-      --3d, --three       Render 3D interaktif (khusus keluaran .html, gambar & video)
+      --3d, --three       Render 3D interaktif (output .mp4/.webm otomatis jadi video 3D, default 70 kolom)
       --3d-mp4            Render scene 3D menjadi file video MP4 (butuh puppeteer)
       --3d-yaw <n>        Sudut rotasi horizontal awal (derajat, default 0)
       --3d-pitch <n>      Sudut rotasi vertikal awal (derajat, default 0)
@@ -86,7 +86,7 @@ Opsi umum:
       --3d-size <n>       Resolusi video MP4 (default 720)
       --3d-fps <n>        Frame rate video MP4 (default 30)
       --3d-audio <path>   Sertakan audio eksternal ke MP4 (opsional)
-      --depth <n>         Kedalaman relief glyph (default 22)
+      --depth <n>         Kedalaman relief glyph (default 20)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
       --size <n>          Ukuran karakter (default 1)
       --cell-aspect <n>   Rasio sel vertikal, makin besar makin rapat (default 0.5)
@@ -133,7 +133,7 @@ Opsi umum:
       --depth-scale <n>   Pengali kedalaman tambahan
       --sharp             Pixel ratio penuh perangkat (paling tajam)
       --dpr <n>           Batas pixel ratio (0 = penuh perangkat, paling tajam)
-      --3d-brightness <n> Terang warna 3D (default 1.12)
+      --3d-brightness <n> Terang warna 3D (default 1.35)
       --3d-contrast <n>   Kontras warna 3D (default 1)
       --3d-saturate <n>   Saturasi warna 3D (default 1)
       --stats             Tampilkan FPS di halaman
@@ -594,11 +594,13 @@ async function main() {
   delete opts.bloomIntensity;
   if (opts.threeMp4) {
     opts.three = true;
+    if (opts.cols === undefined) opts.cols = 70;
     if (!opts.out || !/\.(mp4|webm)$/i.test(opts.out)) {
       opts.out = `${(opts.out || "out").replace(/\.[^./\\]+$/, "")}.mp4`;
     }
   } else if (opts.three && /\.(mp4|webm)$/i.test(opts.out)) {
     opts.threeMp4 = true;
+    if (opts.cols === undefined) opts.cols = 70;
   } else if (opts.three && path.extname(opts.out).toLowerCase() !== ".html") {
     opts.out = `${opts.out.replace(/\.[^./\\]+$/, "")}.html`;
   }
@@ -616,7 +618,7 @@ async function main() {
       let out;
       if (wantsVideoFile) {
         if (opts.threeMp4) {
-          out = await glyphter.video.to3DVideoFile(input, opts.out, opts);
+          out = await glyphter.video.to3DVideoFile(input, opts.out, opts, data);
         } else {
           const isMp4 = /\.(mp4|webm)$/i.test(opts.out);
           const silent = isMp4 && opts.audio !== false ? opts.out.replace(/(\.(mp4|webm))$/i, "-silent$1") : opts.out;

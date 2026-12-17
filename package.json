@@ -1,6 +1,6 @@
 {
   "name": "glyphter",
-  "version": "1.1.16",
+  "version": "1.1.17",
   "description": "Turn images and videos into ASCII, dither, braille, or interactive 3D WebGL art \u2014 as text, PNG, SVG, GIF, MP4, HTML, or a self-contained terminal player.",
   "keywords": [
     "ascii",
