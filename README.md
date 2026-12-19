@@ -632,7 +632,7 @@ glyphter https://example.com/clip.mp4 --3d -o remote-clip.3d.html
 | `--bevel <n>` | `0.5` | Softened glyph edges, `0` is flat |
 | `--depth-style <mode>` | — | Quick relief presets: `flat`, `layered` (×1) or `extreme` (×3) |
 | `--depth-scale <n>` | `1` | Extra relief multiplier on top of `--depth` |
-| `--frames <n>` | all | Video frames to keep, omit for every source frame (max 3000) |
+| `--frames <n>` | 120 (3D video), all (plain) | Video frames to keep. 3D video renders max 120 by default — pass `--frames` for more (max 3000) |
 | `--sample-fps <n>` | `12` | Video sampling rate for 3D scenes |
 | `--weight <0..1>` / `--mapping <n>` | `0` / `0.45` (video) | ASCII matching: brightness weight and lift for dark clips |
 

@@ -1,3 +1,15 @@
+# 1.1.20
+
+### Changed
+
+- 3D video render defaults to 120 frames when `--frames` is not given (rendering every source frame through WebGL software rendering is impractically slow). Pass `--frames` for more.
+- 3D video frames are captured as JPEG instead of PNG (faster, smaller).
+- 3D video viewport follows the grid aspect ratio, rounded to even dimensions, so the output matches the source shape.
+
+### Fixed
+
+- 3D video encoding failed on odd heights ("Nothing was written into output file") — frames are now scaled to even dimensions during encoding.
+
 # 1.1.19
 
 ### Fixed

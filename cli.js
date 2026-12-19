@@ -107,8 +107,8 @@ Opsi umum:
       --3d-orbit-yaw <n>  Kecepatan rotasi horizontal per detik (default 0)
       --3d-orbit-pitch <n> Kecepatan rotasi vertikal per detik (default 0)
       --3d-orbit-zoom <n> Kecepatan zoom per detik (default 0)
-      --3d-size <n>       Resolusi video MP4 (default 720)
-      --3d-fps <n>        Frame rate video MP4 (default 30)
+      --3d-size <n>       Resolusi dasar video 3D (default 640, tinggi ikut rasio grid)
+      --3d-fps <n>        Frame rate video 3D (default 12)
       --3d-audio <path>   Sertakan audio eksternal ke MP4 (opsional)
       --depth <n>         Kedalaman relief glyph (default 20)
       --depth-mode <m>    flat | brightness | density | ripple | stairs
